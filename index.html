@@ -2534,7 +2534,28 @@ business, notifications, support, admin</pre>
         setTimeout(() => el.remove(), 260);
       }, 3200);
     }
-
+  async function sendCommandToBackend(commandText) {
+      const res = await fetch(appState.apiEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command: commandText })
+      });
+      const raw = await res.text();
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed.response ?? raw;
+      } catch (_) {
+        return raw;
+      }
+    }
+    async function pingSpringEndpoint() {
+      try {
+        const reply = await sendCommandToBackend(appState.lastCommandInput || 'about');
+        showToast(`Backend replied: ${reply}`);
+      } catch (_) {
+        showToast('Spring Boot API not running on localhost:8080 (client engine active).');
+      }
+    }
     window.addEventListener('DOMContentLoaded', () => {
       initSpeechRecognition();
       renderSidebarNav();
