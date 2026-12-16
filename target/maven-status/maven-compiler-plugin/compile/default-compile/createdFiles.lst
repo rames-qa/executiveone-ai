@@ -1,0 +1,15 @@
+com\executiveone\ai\module\CommandCategory.class
+com\executiveone\ai\module\SearchWebModule.class
+com\executiveone\ai\module\NavigationModule.class
+com\executiveone\ai\module\GreetingModule.class
+com\executiveone\ai\module\AffectiveFunModule.class
+com\executiveone\ai\module\CommandModule.class
+com\executiveone\App.class
+com\executiveone\ai\module\DeviceServiceModule.class
+com\executiveone\ai\module\ClockTimerModule.class
+com\executiveone\ai\module\DeviceAssistantModule.class
+com\executiveone\ai\module\NotesManagerModule.class
+com\executiveone\ai\module\MathUtilsModule.class
+com\executiveone\ai\module\AssistantConfig.class
+com\executiveone\ai\ExecutiveOneMain.class
+com\executiveone\ai\module\ExecutiveOneMain.class

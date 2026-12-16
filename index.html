@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExecutiveOne AI — Intelligent Executive & Personal Secretary</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            slateExec: {
+              950: '#070b14',
+              900: '#0f172a',
+              850: '#131c31',
+              800: '#1e293b',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+
+    @keyframes soundWave {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    .wave-bar { animation: soundWave 0.85s ease-in-out infinite; }
+    .wave-bar:nth-child(2) { animation-delay: 0.14s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.28s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.42s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.56s; }
+
+    .fade-in { animation: fadeIn 0.2s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .device-frame-mobile {
+      max-width: 412px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      border-left: 1px solid #334155;
+      border-right: 1px solid #334155;
+      min-height: calc(100vh - 64px);
+    }
+    .device-frame-tablet {
+      max-width: 820px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      border-left: 1px solid #334155;
+      border-right: 1px solid #334155;
+      min-height: calc(100vh - 64px);
+    }
+    .device-frame-desktop {
+      max-width: 100% !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Top Bar -->
+    <div id="mobile-top-bar" class="lg:hidden flex items-center justify-between bg-slate-900 text-white px-3.5 py-2.5 sticky top-0 z-40 border-b border-slate-800 shadow-md">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-amber-500 flex items-center justify-center text-white font-bold shadow shrink-0">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+        </div>
+        <div class="truncate">
+          <div class="font-bold text-sm tracking-tight truncate">ExecutiveOne <span class="text-amber-400">AI</span></div>
+          <div id="mobile-sub-status" class="text-[10px] text-slate-400 truncate">Unified Java + Web Command Engine</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="mobile-mic-btn" onclick="toggleVoiceListening()" aria-label="Start or Stop Voice Listening" class="min-w-[40px] min-h-[40px] px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-1 shadow transition">
+          <i id="mobile-mic-icon" data-lucide="mic" class="w-4 h-4"></i>
+        </button>
+        <button id="mobile-mute-btn" onclick="toggleVoiceMute()" aria-label="Mute or Unmute Voice Output" class="min-w-[40px] min-h-[40px] px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 flex items-center justify-center transition">
+          <i id="mobile-mute-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <button onclick="openSOSModal()" aria-label="Emergency SOS" class="min-w-[40px] min-h-[40px] px-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center gap-1 shadow">
+          <i data-lucide="siren" class="w-4 h-4"></i>
+        </button>
+        <button onclick="toggleMobileSidebar()" aria-label="Open Navigation Menu" class="min-w-[40px] min-h-[40px] px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center justify-center">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sidebar Navigation (Unified Java CommandModules + Executive Workspace) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-slate-900 text-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-200 flex flex-col justify-between border-r border-slate-800 shadow-xl shrink-0">
+      <div class="overflow-y-auto">
+        <!-- Brand Identity -->
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+              <i data-lucide="compass" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="font-bold text-white text-base tracking-tight">ExecutiveOne <span class="text-amber-400">AI</span></div>
+              <div class="text-[10px] text-slate-400 font-medium">v0.1.0 • Java Module Parity</div>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar()" class="lg:hidden min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-white rounded-lg">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Module Engine Status Banner -->
+        <div class="px-3.5 py-2.5 mx-3 mt-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-500 to-emerald-500 flex items-center justify-center text-white font-bold text-xs shrink-0">
+              <i data-lucide="cpu" class="w-4 h-4"></i>
+            </div>
+            <div class="truncate">
+              <div class="text-xs font-semibold text-white truncate">CommandDispatcher</div>
+              <div class="text-[10px] text-emerald-400 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 11 Integrated Modules
+              </div>
+            </div>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold shrink-0">LIVE</span>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="mt-3 px-3 space-y-1" aria-label="Primary Modules">
+          <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn min-h-[40px] w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-indigo-600 text-white shadow-xs">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="layout-dashboard" class="w-4 h-4 text-amber-300"></i>
+              <span>1. Executive Dashboard</span>
+            </div>
+            <span id="badge-dashboard" class="text-[10px] px-1.5 py-0.5 rounded bg-white/15 text-white">0</span>
+          </button>
+
+          <button data-tab="voice" onclick="switchTab('voice')" class="nav-btn min-h-[40px] w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="mic" class="w-4 h-4 text-amber-400"></i>
+              <span>2. Voice & Command Studio</span>
+            </div>
+            <span id="badge-voice" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">0</span>
+          </button>
+
+          <button data-tab="notes" onclick="switchTab('notes')" class="nav-btn min-h-[40px] w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="file-text" class="w-4 h-4 text-cyan-400"></i>
+              <span>3. Notes & Search Hub</span>
+            </div>
+            <span id="badge-notes" class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">0</span>
+          </button>
+
+          <button data-tab="clockmath" onclick="switchTab('clockmath')" class="nav-btn min-h-[40px] w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="calculator" class="w-4 h-4 text-lime-400"></i>
+              <span>4. Clock, Timers & Math</span>
+            </div>
+            <span id="badge-clockmath" class="text-[10px] px-1.5 py-0.5 rounded bg-lime-500/15 text-lime-300">0</span>
+          </button>
+
+          <button data-tab="travel" onclick="switchTab('travel')" class="nav-btn min-h-[40px] w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="plane-takeoff" class="w-4 h-4 text-sky-400"></i>
+              <span>5. Smart Travel & Maps</span>
+            </div>
+            <span id="badge-travel" class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300">0</span>
+          </button>
+
+          <button data-tab="healthcare" onclick="switchTab('healthcare')" class="nav-btn min-h-[40px] w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="heart-pulse" class="w-4 h-4 text-rose-400"></i>
+              <span>6. Medical & Healthcare</span>
+            </div>
+            <span id="badge-healthcare" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300">0</span>
+          </button>
+
+          <button data-tab="comms" onclick="switchTab('comms')" class="nav-btn min-h-[40px] w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="radio" class="w-4 h-4 text-emerald-400"></i>
+              <span>7. Comms, Device & GPS</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="badge-comms" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">0</span>
+              <span id="sidebar-live-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400"></span>
+            </div>
+          </button>
+
+          <button data-tab="panchangam" onclick="switchTab('panchangam')" class="nav-btn min-h-[40px] w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
+              <span>8. Daily Panchangam</span>
+            </div>
+            <span id="badge-panchangam" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">0</span>
+          </button>
+
+          <button data-tab="expenses" onclick="switchTab('expenses')" class="nav-btn min-h-[40px] w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="wallet" class="w-4 h-4 text-purple-400"></i>
+              <span>9. Expenses & Vault</span>
+            </div>
+            <span id="badge-expenses" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300">0</span>
+          </button>
+
+          <button data-tab="safety" onclick="switchTab('safety')" class="nav-btn min-h-[40px] w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400"></i>
+              <span>10. Safety & SOS Hub</span>
+            </div>
+            <span id="badge-safety" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300">0</span>
+          </button>
+
+          <button data-tab="blueprint" onclick="switchTab('blueprint')" class="nav-btn min-h-[40px] w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-indigo-300 hover:bg-slate-800 hover:text-white transition-all">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="code-2" class="w-4 h-4 text-indigo-400"></i>
+              <span>11. Java Module Bridge</span>
+            </div>
+            <span id="badge-blueprint" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300">7</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom AI Voice Secretary Status Card -->
+      <div class="p-3.5 border-t border-slate-800">
+        <div class="p-3 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="mic" class="w-3.5 h-3.5 text-amber-400"></i> Voice Secretary
+            </span>
+            <span id="sidebar-voice-state" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-700 text-slate-300">Idle</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="sidebar-listen-btn" onclick="toggleVoiceListening()" class="min-h-[40px] px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px] transition flex items-center justify-center gap-1">
+              <i id="sidebar-listen-icon" data-lucide="mic" class="w-3.5 h-3.5"></i> <span id="sidebar-listen-label">Start Mic</span>
+            </button>
+            <button id="sidebar-mute-btn" onclick="toggleVoiceMute()" class="min-h-[40px] px-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-amber-300 font-bold text-[11px] transition flex items-center justify-center gap-1">
+              <i id="sidebar-mute-icon" data-lucide="volume-2" class="w-3.5 h-3.5"></i> <span id="sidebar-mute-label">Unmuted</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div id="workspace-column" class="flex-1 flex flex-col min-w-0 bg-slate-950">
+
+      <!-- Sticky Top Command, Locale & Device Layout Header -->
+      <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30 px-3 sm:px-5 py-2.5">
+        <div class="max-w-7xl mx-auto flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+
+          <!-- Left Controls -->
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <!-- City Selector -->
+            <div class="min-h-[40px] flex items-center gap-1.5 bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-700 text-xs">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-400 shrink-0"></i>
+              <select id="city-selector" onchange="updateCity(this.value)" aria-label="Select City" class="bg-transparent focus:outline-none cursor-pointer font-semibold text-slate-100">
+                <option value="bengaluru" selected>Bengaluru, KA</option>
+                <option value="chennai">Chennai, TN</option>
+                <option value="hyderabad">Hyderabad, TS</option>
+                <option value="mumbai">Mumbai, MH</option>
+                <option value="delhi">New Delhi, DL</option>
+              </select>
+            </div>
+
+            <!-- Panchangam Tradition -->
+            <div class="min-h-[40px] flex items-center gap-1.5 bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-700 text-xs text-amber-300">
+              <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+              <select id="tradition-selector" onchange="updateTradition(this.value)" aria-label="Panchangam Tradition" class="bg-transparent focus:outline-none cursor-pointer font-semibold">
+                <option value="Amanta" selected>Amanta</option>
+                <option value="Purnimanta">Purnimanta</option>
+              </select>
+            </div>
+
+            <!-- Multilingual Speech & Feedback Locale Selector -->
+            <div class="min-h-[40px] flex items-center gap-1.5 bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-700 text-xs text-indigo-300">
+              <i data-lucide="languages" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
+              <select id="locale-selector" onchange="updateVoiceLocale(this.value)" aria-label="Voice and Language Locale" class="bg-slate-800 text-indigo-200 focus:outline-none cursor-pointer font-semibold max-w-[175px]">
+                <optgroup label="Indian Languages">
+                  <option value="en-IN" selected>English — India (en-IN)</option>
+                  <option value="ta-IN">தமிழ் — Tamil (ta-IN)</option>
+                  <option value="kn-IN">ಕನ್ನಡ — Kannada (kn-IN)</option>
+                  <option value="hi-IN">हिंदी — Hindi (hi-IN)</option>
+                  <option value="te-IN">తెలుగు — Telugu (te-IN)</option>
+                  <option value="ml-IN">മലയാളം — Malayalam (ml-IN)</option>
+                </optgroup>
+                <optgroup label="International Languages">
+                  <option value="en-US">English — US (en-US)</option>
+                  <option value="es-ES">Español — Spanish (es-ES)</option>
+                  <option value="fr-FR">Français — French (fr-FR)</option>
+                  <option value="de-DE">Deutsch — German (de-DE)</option>
+                  <option value="ja-JP">日本語 — Japanese (ja-JP)</option>
+                  <option value="ar-SA">العربية — Arabic (ar-SA)</option>
+                  <option value="ko-KR">한국어 — Korean (ko-KR)</option>
+                  <option value="pt-BR">Português — Portuguese (pt-BR)</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <!-- Device Layout Mode Switcher -->
+            <div class="min-h-[40px] flex items-center bg-slate-800 p-0.5 rounded-xl border border-slate-700 text-[11px]" role="group" aria-label="Device Layout Mode">
+              <button data-device="auto" onclick="setDeviceLayout('auto')" class="device-btn min-h-[34px] px-2.5 rounded-lg font-semibold transition bg-indigo-600 text-white">Auto</button>
+              <button data-device="mobile" onclick="setDeviceLayout('mobile')" class="device-btn min-h-[34px] px-2.5 rounded-lg font-semibold transition text-slate-300 hover:text-white flex items-center gap-1">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Mobile</span>
+              </button>
+              <button data-device="tablet" onclick="setDeviceLayout('tablet')" class="device-btn min-h-[34px] px-2.5 rounded-lg font-semibold transition text-slate-300 hover:text-white flex items-center gap-1">
+                <i data-lucide="tablet" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Tablet</span>
+              </button>
+              <button data-device="desktop" onclick="setDeviceLayout('desktop')" class="device-btn min-h-[34px] px-2.5 rounded-lg font-semibold transition text-slate-300 hover:text-white flex items-center gap-1">
+                <i data-lucide="monitor" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Desktop</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Controls: Unified Command Bar -->
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-1 max-w-2xl">
+            <div class="relative flex-1 min-w-0">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="top-ai-input" type="text" onkeydown="if(event.key==='Enter') executeCommandFromInput('top-ai-input')" placeholder="Try: 'about', 'modules', 'is 17 prime', 'note that ...', 'web search ...', 'set timer for 10 seconds'..." class="w-full min-h-[40px] pl-8 pr-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+            </div>
+
+            <button id="top-listen-btn" onclick="toggleVoiceListening()" class="min-h-[40px] px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 whitespace-nowrap shadow-xs">
+              <i id="top-listen-icon" data-lucide="mic" class="w-3.5 h-3.5"></i>
+              <span id="top-listen-label">Start Listening</span>
+            </button>
+
+            <button id="top-mute-btn" onclick="toggleVoiceMute()" title="Mute / Unmute Spoken Feedback" class="min-w-[40px] min-h-[40px] px-2.5 py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1 whitespace-nowrap">
+              <i id="top-mute-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+              <span id="top-mute-label" class="hidden md:inline">Unmuted</span>
+            </button>
+
+            <button onclick="executeCommandFromInput('top-ai-input')" class="min-h-[40px] px-3 py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold rounded-xl transition whitespace-nowrap">
+              Run
+            </button>
+
+            <button onclick="openSOSModal()" class="min-h-[40px] px-3 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition shadow-sm flex items-center gap-1 whitespace-nowrap">
+              <i data-lucide="siren" class="w-3.5 h-3.5"></i> SOS
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Speech Recognition & Active Category Strip -->
+        <div id="live-stt-banner" class="max-w-7xl mx-auto mt-2 pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span id="stt-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
+              <span id="stt-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="stt-status-label">Mic Standby</span>
+            </span>
+            <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-semibold shrink-0" id="active-category-pill">
+              Category: NAVIGATION
+            </span>
+            <span class="text-slate-400 truncate">
+              Transcript: <strong id="stt-final-text" class="text-white">—</strong>
+              <span id="stt-interim-text" class="text-amber-300 italic ml-1"></span>
+            </span>
+          </div>
+          <div class="flex items-center gap-3 text-[10px] text-slate-400">
+            <span id="active-timer-pill" class="hidden text-amber-300 font-mono font-bold"></span>
+            <span id="tts-status-label" class="text-emerald-400 font-semibold">Voice Feedback: Unmuted</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Viewport Wrapper -->
+      <div id="device-stage" class="flex-1 w-full device-frame-desktop transition-all duration-200">
+        <main id="main-viewport" class="p-3.5 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+          <!-- Rendered dynamically -->
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline-Ready Emergency SOS Modal -->
+  <div id="sos-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-rose-950/80 backdrop-blur-xs p-4">
+    <div class="bg-slate-900 rounded-2xl max-w-xl w-full border-2 border-rose-500 shadow-2xl overflow-hidden fade-in">
+      <div class="px-5 py-4 bg-rose-600 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="siren" class="w-6 h-6"></i>
+          <div>
+            <h3 class="font-bold text-base">Emergency SOS & Direct Safety Dispatch</h3>
+            <p class="text-[11px] text-rose-100">Independent of AI & Cloud • Direct Cellular & SMS Fallback</p>
+          </div>
+        </div>
+        <button onclick="closeSOSModal()" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-rose-700 hover:bg-rose-800 text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button onclick="triggerSOSCall('112 National Emergency')" class="min-h-[54px] p-3 rounded-xl bg-rose-950/60 border border-rose-800 text-left hover:bg-rose-900/60 transition">
+            <div class="font-bold text-rose-300 text-sm flex items-center justify-between">112 SOS <i data-lucide="phone-call" class="w-4 h-4"></i></div>
+            <div class="text-[11px] text-slate-300 mt-0.5">National Emergency</div>
+          </button>
+          <button onclick="triggerSOSCall('108 Ambulance Dispatch')" class="min-h-[54px] p-3 rounded-xl bg-rose-950/60 border border-rose-800 text-left hover:bg-rose-900/60 transition">
+            <div class="font-bold text-rose-300 text-sm flex items-center justify-between">108 Ambulance <i data-lucide="ambulance" class="w-4 h-4"></i></div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Medical Dispatch</div>
+          </button>
+          <button onclick="triggerSOSCall('Nearest 24x7 Trauma ER')" class="min-h-[54px] p-3 rounded-xl bg-slate-800 border border-slate-700 text-left hover:bg-slate-700/70 transition">
+            <div class="font-bold text-white text-sm flex items-center justify-between">Nearest ER <i data-lucide="hospital" class="w-4 h-4 text-rose-400"></i></div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Local Emergency Ward</div>
+          </button>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span id="sos-contacts-header" class="font-bold text-white">Dynamic Safety Contacts (0)</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">GPS Ready</span>
+          </div>
+          <div id="sos-modal-contacts" class="space-y-1.5 text-[11px]"></div>
+          <button onclick="broadcastSOSAlert()" class="min-h-[44px] w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition">
+            <i data-lucide="radio" class="w-4 h-4"></i> Broadcast Live Location & SOS Alert Now
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800">
+          <span class="text-[11px] text-slate-400"><strong>Safety Check-In Timer:</strong> Countdown check-in alert.</span>
+          <button onclick="startSafetyCheckInTimer(30); closeSOSModal();" class="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold">Start 30m Timer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    // ASSISTANT CONFIG (Mirrors com.executiveone.ai.module.AssistantConfig)
+    // =========================================================================
+    const AssistantConfig = Object.freeze({
+      VERSION: '0.1.0',
+      ASSISTANT_NAME: 'ExecutiveOne AI',
+      ASSISTANT_TYPE: 'Command & Navigation Assistant'
+    });
+
+    // =========================================================================
+    // COMMAND CATEGORIES (Mirrors com.executiveone.ai.module.CommandCategory)
+    // =========================================================================
+    const CommandCategory = Object.freeze({
+      NAVIGATION: { key: 'NAVIGATION', label: 'Navigation & Maps' },
+      AFFECTIVE:  { key: 'AFFECTIVE',  label: 'Affective & Fun' },
+      SEARCH:     { key: 'SEARCH',     label: 'Web & Reference Search' },
+      NOTES:      { key: 'NOTES',      label: 'Notes' },
+      CLOCK:      { key: 'CLOCK',      label: 'Clock, Timer & Alarms' },
+      MATH:       { key: 'MATH',       label: 'Math & Utilities' },
+      DEVICE:     { key: 'DEVICE',     label: 'Device & Assistant' },
+      EXECUTIVE:  { key: 'EXECUTIVE',  label: 'Executive Workspace' }
+    });
+
+    // =========================================================================
+    // CENTRAL APPLICATION STATE
+    // =========================================================================
+    const appState = {
+      activeTab: 'dashboard',
+      activeCategory: CommandCategory.NAVIGATION.key,
+      deviceLayout: 'auto',
+      city: 'bengaluru',
+      tradition: 'Amanta',
+      voiceLocale: 'en-IN',
+      apiEndpoint: 'http://localhost:8080/api/command',
+
+      // Voice Recognition & Speech Synthesis State
+      isListening: false,
+      isMuted: false,
+      voiceFeedbackReadoutEnabled: true,
+      lastSpokenReadout: '',
+      recognitionSupported: false,
+      recognitionInstance: null,
+      speechSynthesisSupported: ('speechSynthesis' in window),
+      interimTranscript: '',
+      finalTranscript: '',
+      lastCommandInput: '',
+      lastParsedIntent: null,
+      lastExecutedAction: null,
+      micFallbackNotice: '',
+      commandHistory: [],
+
+      // Dynamic Blocks Across Modules
+      scheduleBlocks: [],
+      notesBlocks: JSON.parse(localStorage.getItem('executiveone_notes') || '[]'),
+      searchHistoryBlocks: [],
+      clockTimers: [],
+      mathHistoryBlocks: [],
+      travelBlocks: [],
+      healthBlocks: [],
+      commsBlocks: [],
+      panchangBlocks: [],
+      expenseBlocks: [],
+      safetyBlocks: [],
+
+      // Sub-states
+      travelModeFilter: 'all',
+      commsRecipient: '',
+      commsMessage: '',
+      locationSharingActive: false,
+      locationExpiry: '1 hour',
+      expenseFilter: 'All',
+      safetyCheckInRemainingSec: 0,
+      safetyTimerInterval: null
+    };
+
+    // =========================================================================
+    // MULTILINGUAL LOCALE REPOSITORY
+    // =========================================================================
+    const localeRegistry = {
+      'en-IN': {
+        label: 'English (India)', short: 'EN-IN', speechLang: 'en-IN',
+        tithiLabel: 'Tithi', tithiVal: 'Shukla Dwitiya (upto 06:42 PM)',
+        nakshatraLabel: 'Nakshatra', nakshatraVal: 'Purva Ashadha (upto 04:15 PM, then Uttara Ashadha)',
+        yogaLabel: 'Yoga', yogaVal: 'Vriddhi (Growth & Prosperity)',
+        karanaLabel: 'Karana', karanaVal: 'Balava / Kaulava',
+        masamAmanta: 'Margashirsha Masam (Amanta)', masamPurnimanta: 'Pausha Masam (Purnimanta)',
+        samvatsara: 'Vishvavasu Nama Samvatsara (Shaka 1948)',
+        rahuLabel: 'Rahu Kalam', yamaLabel: 'Yamagandam', gulikaLabel: 'Gulika Kalam', abhijitLabel: 'Abhijit Muhurtham',
+        spokenPrefix: 'Action completed',
+        guidance: 'Abhijit Muhurtham supports key decisions and travel; avoid initiating new contracts during Rahu Kalam.'
+      },
+      'ta-IN': {
+        label: 'தமிழ் (Tamil)', short: 'TA-IN', speechLang: 'ta-IN',
+        tithiLabel: 'திதி', tithiVal: 'சுக்ல துவிதியை (மாலை 06:42 வரை)',
+        nakshatraLabel: 'நட்சத்திரம்', nakshatraVal: 'பூராடம் (மாலை 04:15 வரை, பின் உத்திராடம்)',
+        yogaLabel: 'யோகம்', yogaVal: 'விருத்தி யோகம் (வளர்ச்சிக்கு உகந்தது)',
+        karanaLabel: 'கரணம்', karanaVal: 'பாலவம் / கௌலவம்',
+        masamAmanta: 'மார்கழி (அமாந்தம்)', masamPurnimanta: 'மார்கழி (பூர்ணிமாந்தம்)',
+        samvatsara: 'விஸ்வாவசு நாம வருடம் (சக 1948)',
+        rahuLabel: 'ராகு காலம்', yamaLabel: 'எமகண்டம்', gulikaLabel: 'குளிகை', abhijitLabel: 'அபிஜித் முகூர்த்தம்',
+        spokenPrefix: 'செயல் நிறைவேற்றப்பட்டது',
+        guidance: 'அபிஜித் முகூர்த்தம் முக்கிய முடிவுகளுக்கும் பயணத்திற்கும் உகந்தது; ராகு காலத்தில் புதிய ஒப்பந்தங்களைத் தவிர்க்கவும்.'
+      },
+      'kn-IN': {
+        label: 'ಕನ್ನಡ (Kannada)', short: 'KN-IN', speechLang: 'kn-IN',
+        tithiLabel: 'ತಿಥಿ', tithiVal: 'ಶುಕ್ಲ ದ್ವಿತೀಯಾ (ಸಂಜೆ 06:42 ರವರೆಗೆ)',
+        nakshatraLabel: 'ನಕ್ಷತ್ರ', nakshatraVal: 'ಪೂರ್ವಾಷಾಢ (ಸಂಜೆ 04:15 ರವರೆಗೆ, ನಂತರ ಉತ್ತರಾಷಾಢ)',
+        yogaLabel: 'ಯೋಗ', yogaVal: 'ವೃದ್ಧಿ ಯೋಗ (ಅಭಿವೃದ್ಧಿಗೆ ಶುಭ)',
+        karanaLabel: 'ಕರಣ', karanaVal: 'ಬಾಲವ / ಕೌಲವ',
+        masamAmanta: 'ಮಾರ್ಗಶಿರ ಮಾಸ (ಅಮಾಂತ)', masamPurnimanta: 'ಪುಷ್ಯ ಮಾಸ (ಪೂರ್ಣಿಮಾಂತ)',
+        samvatsara: 'ವಿಶ್ವಾವಸು ನಾಮ ಸಂವತ್ಸರ (ಶಕೆ 1948)',
+        rahuLabel: 'ರಾಹು ಕಾಲ', yamaLabel: 'ಯಮಗಂಡ ಕಾಲ', gulikaLabel: 'ಗುಳಿಕ ಕಾಲ', abhijitLabel: 'ಅಭಿಜಿತ್ ಮುಹೂರ್ತ',
+        spokenPrefix: 'ಕಾರ್ಯ ಪೂರ್ಣಗೊಂಡಿದೆ',
+        guidance: 'ಅಭಿಜಿತ್ ಮುಹೂರ್ತವು ನಿರ್ಧಾರಗಳು ಮತ್ತು ಪ್ರಯಾಣಕ್ಕೆ ಶುಭವಾಗಿದೆ; ರಾಹು ಕಾಲದಲ್ಲಿ ಹೊಸ ಒಪ್ಪಂದಗಳನ್ನು ತಪ್ಪಿಸಿ.'
+      },
+      'hi-IN': {
+        label: 'हिंदी (Hindi)', short: 'HI-IN', speechLang: 'hi-IN',
+        tithiLabel: 'तिथि', tithiVal: 'शुक्ल द्वितीया (शाम 06:42 तक)',
+        nakshatraLabel: 'नक्षत्र', nakshatraVal: 'पूर्वाषाढ़ा (शाम 04:15 तक, फिर उत्तराषाढ़ा)',
+        yogaLabel: 'योग', yogaVal: 'वृद्धि योग (समृद्धि के लिए शुभ)',
+        karanaLabel: 'करण', karanaVal: 'बालव / कौलव',
+        masamAmanta: 'मार्गशीर्ष मास (अमांत)', masamPurnimanta: 'पौष मास (पूर्णिमांत)',
+        samvatsara: 'विश्ववसु नाम संवत्सर (शक 1948)',
+        rahuLabel: 'राहुकाल', yamaLabel: 'यमगण्ड', gulikaLabel: 'गुलिक काल', abhijitLabel: 'अभिजीत मुहूर्त',
+        spokenPrefix: 'कार्य पूरा हुआ',
+        guidance: 'अभिजीत मुहूर्त महत्वपूर्ण निर्णयों और यात्रा के लिए अनुकूल है; राहुकाल में नए अनुबंध टालें।'
+      },
+      'te-IN': {
+        label: 'తెలుగు (Telugu)', short: 'TE-IN', speechLang: 'te-IN',
+        tithiLabel: 'తిథి', tithiVal: 'శుక్ల విదియ (సాయంత్రం 06:42 వరకు)',
+        nakshatraLabel: 'నక్షత్రం', nakshatraVal: 'పూర్వాషాఢ (సాయంత్రం 04:15 వరకు, తదుపరి ఉత్తరాషాఢ)',
+        yogaLabel: 'యోగం', yogaVal: 'వృద్ధి యోగం',
+        karanaLabel: 'కరణం', karanaVal: 'బాలవ / కౌలవ',
+        masamAmanta: 'మార్గశిర మాసం (అమాంత)', masamPurnimanta: 'పుష్య మాసం (పూర్ణిమాంత)',
+        samvatsara: 'విశ్వావసు నామ సంవత్సరం',
+        rahuLabel: 'రాహు కాలం', yamaLabel: 'యమగండం', gulikaLabel: 'గుళిక కాలం', abhijitLabel: 'అభిజిత్ ముహూర్తం',
+        spokenPrefix: 'చర్య పూర్తయింది',
+        guidance: 'అభిజిత్ ముహూర్తం ముఖ్య నిర్ణయాలు మరియు ప్రయాణాలకు అనుకూలం.'
+      },
+      'ml-IN': {
+        label: 'മലയാളം (Malayalam)', short: 'ML-IN', speechLang: 'ml-IN',
+        tithiLabel: 'തിഥി', tithiVal: 'ശുക്ല ദ്വിതീയ (വൈകുന്നേരം 06:42 വരെ)',
+        nakshatraLabel: 'നക്ഷത്രം', nakshatraVal: 'പൂരാടം (വൈകുന്നേരം 04:15 വരെ)',
+        yogaLabel: 'യോഗം', yogaVal: 'വൃദ്ധി യോഗം',
+        karanaLabel: 'കരണം', karanaVal: 'ബാലവം / കൗലവം',
+        masamAmanta: 'മാർഗ്ഗശീർഷം (അമാന്തം)', masamPurnimanta: 'പൗഷം (പൂർണ്ണിമാന്തം)',
+        samvatsara: 'വിശ്വാവസു നാമ സംവത്സരം',
+        rahuLabel: 'രാഹുകാലം', yamaLabel: 'യമഗണ്ഡം', gulikaLabel: 'ഗുളികകാലം', abhijitLabel: 'അഭിജിത്ത് മുഹൂർത്തം',
+        spokenPrefix: 'പ്രവർത്തനം പൂർത്തിയായി',
+        guidance: 'അഭിജിത്ത് മുഹൂർത്തം പ്രധാന തീരുമാനങ്ങൾക്കും യാത്രയ്ക്കും അനുയോജ്യമാണ്.'
+      },
+      'en-US': {
+        label: 'English (US)', short: 'EN-US', speechLang: 'en-US',
+        tithiLabel: 'Lunar Tithi', tithiVal: 'Shukla Dwitiya',
+        nakshatraLabel: 'Nakshatra', nakshatraVal: 'Purva Ashadha',
+        yogaLabel: 'Yoga', yogaVal: 'Vriddhi',
+        karanaLabel: 'Karana', karanaVal: 'Balava',
+        masamAmanta: 'Margashirsha (Amanta)', masamPurnimanta: 'Pausha (Purnimanta)',
+        samvatsara: 'Vishvavasu Samvatsara',
+        rahuLabel: 'Rahu Kalam', yamaLabel: 'Yamagandam', gulikaLabel: 'Gulika Kalam', abhijitLabel: 'Abhijit Muhurtham',
+        spokenPrefix: 'Action completed',
+        guidance: 'Abhijit window is favorable for executive alignment and travel.'
+      },
+      'es-ES': { label: 'Español', short: 'ES-ES', speechLang: 'es-ES', tithiLabel: 'Tithi', tithiVal: 'Shukla Dwitiya', nakshatraLabel: 'Nakshatra', nakshatraVal: 'Purva Ashadha', yogaLabel: 'Yoga', yogaVal: 'Vriddhi', karanaLabel: 'Karana', karanaVal: 'Balava', masamAmanta: 'Margashirsha', masamPurnimanta: 'Pausha', samvatsara: 'Vishvavasu', rahuLabel: 'Rahu Kalam', yamaLabel: 'Yamagandam', gulikaLabel: 'Gulika', abhijitLabel: 'Abhijit', spokenPrefix: 'Acción completada', guidance: 'Ventana favorable para reuniones ejecutivas y viajes.' },
+      'fr-FR': { label: 'Français', short: 'FR-FR', speechLang: 'fr-FR', tithiLabel: 'Tithi', tithiVal: 'Shukla Dwitiya', nakshatraLabel: 'Nakshatra', nakshatraVal: 'Purva Ashadha', yogaLabel: 'Yoga', yogaVal: 'Vriddhi', karanaLabel: 'Karana', karanaVal: 'Balava', masamAmanta: 'Margashirsha', masamPurnimanta: 'Pausha', samvatsara: 'Vishvavasu', rahuLabel: 'Rahu Kalam', yamaLabel: 'Yamagandam', gulikaLabel: 'Gulika', abhijitLabel: 'Abhijit', spokenPrefix: 'Action exécutée', guidance: 'Créneau favorable pour la planification et les déplacements.' },
+      'de-DE': { label: 'Deutsch', short: 'DE-DE', speechLang: 'de-DE', tithiLabel: 'Tithi', tithiVal: 'Shukla Dwitiya', nakshatraLabel: 'Nakshatra', nakshatraVal: 'Purva Ashadha', yogaLabel: 'Yoga', yogaVal: 'Vriddhi', karanaLabel: 'Karana', karanaVal: 'Balava', masamAmanta: 'Margashirsha', masamPurnimanta: 'Pausha', samvatsara: 'Vishvavasu', rahuLabel: 'Rahu Kalam', yamaLabel: 'Yamagandam', gulikaLabel: 'Gulika', abhijitLabel: 'Abhijit', spokenPrefix: 'Aktion ausgeführt', guidance: 'Günstiges Zeitfenster für Termine und Reisen.' },
+      'ja-JP': { label: '日本語', short: 'JA-JP', speechLang: 'ja-JP', tithiLabel: 'ティティ', tithiVal: 'シュクラ・ドウィティーヤ', nakshatraLabel: 'ナクシャトラ', nakshatraVal: 'プールヴァ・アシャーダ', yogaLabel: 'ヨーガ', yogaVal: 'ヴリッディ', karanaLabel: 'カラナ', karanaVal: 'バラヴァ', masamAmanta: 'マルガシールシャ', masamPurnimanta: 'パウシャ', samvatsara: 'ヴィシュヴァヴァス年', rahuLabel: 'ラーフ・カーラム', yamaLabel: 'ヤマガンダ', gulikaLabel: 'グリカ', abhijitLabel: 'アビジット', spokenPrefix: '操作が完了しました', guidance: '音声コマンドで各モジュールを操作できます。' },
+      'ar-SA': { label: 'العربية', short: 'AR-SA', speechLang: 'ar-SA', tithiLabel: 'التوقيت القمري', tithiVal: 'شوكلا دفيتييا', nakshatraLabel: 'ناكساترا', nakshatraVal: 'بورفا أشادا', yogaLabel: 'يوغا', yogaVal: 'فريدهي', karanaLabel: 'كارانا', karanaVal: 'بالافا', masamAmanta: 'مارغاشيرشا', masamPurnimanta: 'باوشا', samvatsara: 'فيشفافاسو', rahuLabel: 'راهو كالام', yamaLabel: 'ياماغاندام', gulikaLabel: 'غوليكا', abhijitLabel: 'أبهيجيت', spokenPrefix: 'تم تنفيذ الأمر', guidance: 'يمكنك إدارة جميع الوحدات عبر الأوامر الصوتية.' },
+      'ko-KR': { label: '한국어', short: 'KO-KR', speechLang: 'ko-KR', tithiLabel: '티티', tithiVal: '슈클라 드위티야', nakshatraLabel: '낙샤트라', nakshatraVal: '푸르바 아샤다', yogaLabel: '요가', yogaVal: '브리디', karanaLabel: '카라나', karanaVal: '발라바', masamAmanta: '마르가시르샤', masamPurnimanta: '파우샤', samvatsara: '비슈바바수', rahuLabel: '라후 칼람', yamaLabel: '야마간다', gulikaLabel: '굴리카', abhijitLabel: '아비지트', spokenPrefix: '명령이 실행되었습니다', guidance: '음성 명령으로 모든 모듈을 제어할 수 있습니다.' },
+      'pt-BR': { label: 'Português', short: 'PT-BR', speechLang: 'pt-BR', tithiLabel: 'Tithi', tithiVal: 'Shukla Dwitiya', nakshatraLabel: 'Nakshatra', nakshatraVal: 'Purva Ashadha', yogaLabel: 'Yoga', yogaVal: 'Vriddhi', karanaLabel: 'Karana', karanaVal: 'Balava', masamAmanta: 'Margashirsha', masamPurnimanta: 'Pausha', samvatsara: 'Vishvavasu', rahuLabel: 'Rahu Kalam', yamaLabel: 'Yamagandam', gulikaLabel: 'Gulika', abhijitLabel: 'Abhijit', spokenPrefix: 'Ação concluída', guidance: 'Janela favorável para compromissos e viagens.' }
+    };
+
+    const cityData = {
+      bengaluru: { name: 'Bengaluru, Karnataka', coords: '12.9716° N, 77.5946° E', address: 'Bengaluru City Center, Karnataka', weather: '24°C • Clear Breeze', sunrise: '06:32 AM', sunset: '05:54 PM', rahu: '10:48 AM – 12:13 PM', yamagandam: '03:03 PM – 04:29 PM', gulika: '07:57 AM – 09:22 AM', abhijit: '11:50 AM – 12:36 PM' },
+      chennai: { name: 'Chennai, Tamil Nadu', coords: '13.0827° N, 80.2707° E', address: 'Chennai Metro Corridor, Tamil Nadu', weather: '28°C • Coastal Sunny', sunrise: '06:21 AM', sunset: '05:43 PM', rahu: '10:37 AM – 12:02 PM', yamagandam: '02:52 PM – 04:18 PM', gulika: '07:46 AM – 09:11 AM', abhijit: '11:39 AM – 12:25 PM' },
+      hyderabad: { name: 'Hyderabad, Telangana', coords: '17.3850° N, 78.4867° E', address: 'Hyderabad Business Zone, Telangana', weather: '25°C • Clear Sky', sunrise: '06:36 AM', sunset: '05:42 PM', rahu: '10:46 AM – 12:09 PM', yamagandam: '02:55 PM – 04:19 PM', gulika: '07:59 AM – 09:22 AM', abhijit: '11:46 AM – 12:32 PM' },
+      mumbai: { name: 'Mumbai, Maharashtra', coords: '19.0760° N, 72.8777° E', address: 'Mumbai Western Corridor, Maharashtra', weather: '29°C • Sunny', sunrise: '07:02 AM', sunset: '06:02 PM', rahu: '11:09 AM – 12:32 PM', yamagandam: '03:17 PM – 04:40 PM', gulika: '08:24 AM – 09:47 AM', abhijit: '12:09 PM – 12:54 PM' },
+      delhi: { name: 'New Delhi, Delhi', coords: '28.6139° N, 77.2090° E', address: 'Central Delhi, New Delhi', weather: '19°C • Crisp Morning', sunrise: '07:04 AM', sunset: '05:25 PM', rahu: '10:57 AM – 12:14 PM', yamagandam: '02:50 PM – 04:07 PM', gulika: '08:22 AM – 09:39 AM', abhijit: '11:53 AM – 12:35 PM' }
+    };
+
+    // =========================================================================
+    // JAVA-PARITY COMMAND MODULES (1:1 Port of com.executiveone.ai.module.*)
+    // =========================================================================
+
+    // 1. NavigationModule (NavigationModule.java)
+    const NavigationModule = {
+      category: CommandCategory.NAVIGATION,
+      handleCommand(command) {
+        const cmd = command.trim();
+        const lower = cmd.toLowerCase();
+
+        if (['modules', 'menu', 'navigate', 'help'].includes(lower)) {
+          const list = Object.values(CommandCategory)
+            .map(c => `- ${c.label} [${c.key.toLowerCase()}]`)
+            .join('\n');
+          return {
+            response: `ExecutiveOne AI Navigation:\n${list}\nCommands: 'go to <category>', 'directions to <place>', 'show <place> in maps', 'current location'`,
+            tab: 'voice'
+          };
+        }
+
+        if (/^(go to |open module |switch to )/.test(lower)) {
+          const target = lower.replace(/^(go to |open module |switch to )/, '').replace(/\s+/g, '_').trim();
+          const tabMap = {
+            navigation: 'travel', maps: 'travel',
+            affective: 'voice', fun: 'voice',
+            search: 'notes', web: 'notes',
+            notes: 'notes',
+            clock: 'clockmath', timer: 'clockmath', math: 'clockmath',
+            device: 'comms', comms: 'comms',
+            travel: 'travel', health: 'healthcare', healthcare: 'healthcare',
+            panchangam: 'panchangam', expenses: 'expenses', safety: 'safety',
+            java: 'blueprint', blueprint: 'blueprint', dashboard: 'dashboard'
+          };
+          for (const cat of Object.values(CommandCategory)) {
+            if (cat.key.toLowerCase() === target || cat.label.toLowerCase().includes(target.replace(/_/g, ' '))) {
+              appState.activeCategory = cat.key;
+              return {
+                response: `ExecutiveOne AI: Navigated to [${cat.label}].`,
+                tab: tabMap[target] || appState.activeTab
+              };
+            }
+          }
+          if (tabMap[target]) {
+            return {
+              response: `ExecutiveOne AI: Navigated to [${target}].`,
+              tab: tabMap[target]
+            };
+          }
+          return { response: `ExecutiveOne AI: Unknown module '${target}'. Type 'modules' to list options.` };
+        }
+
+        if (lower.startsWith('directions to ')) {
+          const dest = cmd.slice(14).trim();
+          const url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
+          appState.travelBlocks.unshift({
+            id: 'NAV-' + Date.now().toString().slice(-4),
+            origin: cityData[appState.city].name,
+            destination: dest,
+            mode: 'Maps Route',
+            notes: url,
+            url,
+            locale: appState.voiceLocale
+          });
+          return {
+            response: `Directions to ${dest}: ${url}`,
+            tab: 'travel'
+          };
+        }
+
+        if (lower.startsWith('show ') && lower.endsWith(' in maps')) {
+          const place = cmd.slice(5, cmd.length - 8).trim();
+          const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+          appState.travelBlocks.unshift({
+            id: 'MAP-' + Date.now().toString().slice(-4),
+            origin: 'Map Lookup',
+            destination: place,
+            mode: 'Place Pin',
+            notes: url,
+            url,
+            locale: appState.voiceLocale
+          });
+          return {
+            response: `Maps for ${place}: ${url}`,
+            tab: 'travel'
+          };
+        }
+
+        if (['location', 'location.', 'current location', 'current location.'].includes(lower)) {
+          const c = cityData[appState.city];
+          return { response: `ExecutiveOne AI: Location — ${c.name} (${c.coords}).`, tab: 'comms' };
+        }
+
+        if (['elevation', 'elevation.'].includes(lower)) {
+          return { response: 'ExecutiveOne AI: Approximate elevation is ~920m above sea level.' };
+        }
+
+        return null;
+      }
+    };
+
+    // 2. AffectiveFunModule (AffectiveFunModule.java)
+    const AffectiveFunModule = {
+      category: CommandCategory.AFFECTIVE,
+      JOKES: [
+        'Why do programmers prefer dark mode? Because light attracts bugs.',
+        'Why did the QA engineer walk into a bar? To test if it could handle zero, one, and many orders.'
+      ],
+      GREETINGS: {
+        'hi': 'ExecutiveOne AI: Hi there! How can I help?',
+        'hello': 'ExecutiveOne AI: Hello! Ready when you are.',
+        'hello world': 'ExecutiveOne AI: Hello, world! ExecutiveOne AI is online.',
+        'good morning': 'ExecutiveOne AI: Good morning! Have a productive day.',
+        'good afternoon': 'ExecutiveOne AI: Good afternoon!',
+        'good evening': 'ExecutiveOne AI: Good evening!',
+        'good night': 'ExecutiveOne AI: Good night! Rest well.',
+        'good luck': 'ExecutiveOne AI: Good luck—you have got this!',
+        'i am tired': 'ExecutiveOne AI: Sounds like a good time for a short break or a stretch.',
+        'i am drunk': 'ExecutiveOne AI: Please do not drive. Book a cab or arrange a designated driver.'
+      },
+      handleCommand(command) {
+        const cmd = command.trim().toLowerCase().replace(/[.!]$/, '');
+        if (this.GREETINGS[cmd]) {
+          return { response: this.GREETINGS[cmd] };
+        }
+        if (cmd.includes('joke')) {
+          const joke = this.JOKES[Math.floor(Math.random() * this.JOKES.length)];
+          return { response: `ExecutiveOne AI: ${joke}` };
+        }
+        if (cmd.includes('rock, paper, scissors') || cmd.includes('rock paper scissors')) {
+          const choices = ['Rock', 'Paper', 'Scissors'];
+          const choice = choices[Math.floor(Math.random() * choices.length)];
+          return { response: `ExecutiveOne AI: I choose ${choice}!` };
+        }
+        if (cmd.includes('hungry') || cmd.includes('peckish')) {
+          return { response: 'ExecutiveOne AI: Searching for nearby restaurants and food options.' };
+        }
+        return null;
+      }
+    };
+
+    // 3. SearchWebModule (SearchWebModule.java)
+    const SearchWebModule = {
+      category: CommandCategory.SEARCH,
+      handleCommand(command) {
+        const cmd = command.trim();
+        const lower = cmd.toLowerCase();
+        let label = null;
+        let query = null;
+        let url = null;
+
+        if (lower.startsWith('web search ')) {
+          query = cmd.slice(11).trim();
+          label = 'Google Search';
+          url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+        } else if (lower.startsWith('youtube search ')) {
+          query = cmd.slice(15).trim();
+          label = 'YouTube Search';
+          url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+        } else if (lower.startsWith('bing search ')) {
+          query = cmd.slice(12).trim();
+          label = 'Bing Search';
+          url = `https://www.bing.com/search?q=${encodeURIComponent(query)}`;
+        } else if (lower.startsWith('search yahoo for ')) {
+          query = cmd.slice(17).trim();
+          label = 'Yahoo Search';
+          url = `https://search.yahoo.com/search?p=${encodeURIComponent(query)}`;
+        } else if (lower.startsWith('search duck duck go for ')) {
+          query = cmd.slice(24).trim();
+          label = 'DuckDuckGo';
+          url = `https://duckduckgo.com/?q=${encodeURIComponent(query)}`;
+        } else if (lower.startsWith('ask wikipedia about ')) {
+          query = cmd.slice(20).trim();
+          label = 'Wikipedia';
+          url = `https://en.wikipedia.org/wiki/${encodeURIComponent(query.replace(/\s+/g, '_'))}`;
+        }
+
+        if (url) {
+          appState.searchHistoryBlocks.unshift({
+            id: 'SRC-' + Date.now().toString().slice(-4),
+            engine: label,
+            query,
+            url,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          });
+          return { response: `${label} URL: ${url}`, tab: 'notes' };
+        }
+        return null;
+      }
+    };
+
+    // 4. NotesManagerModule (NotesManagerModule.java)
+    const NotesManagerModule = {
+      category: CommandCategory.NOTES,
+      saveToStorage() {
+        try {
+          localStorage.setItem('executiveone_notes', JSON.stringify(appState.notesBlocks));
+        } catch (_) {}
+      },
+      addNote(text) {
+        const clean = text.trim();
+        const ts = new Date().toISOString().slice(0, 19);
+        appState.notesBlocks.unshift({
+          id: 'NOTE-' + Date.now().toString().slice(-4),
+          text: clean,
+          timestamp: ts
+        });
+        this.saveToStorage();
+        return `ExecutiveOne AI saved note: '${clean}'`;
+      },
+      listNotes() {
+        if (appState.notesBlocks.length === 0) {
+          return 'ExecutiveOne AI: No notes found.';
+        }
+        const recent = appState.notesBlocks.slice(0, 10);
+        const lines = recent.map((n, i) => `${i + 1}. ${n.text} (${n.timestamp})`);
+        return 'Recent Notes:\n' + lines.join('\n');
+      },
+      handleCommand(command) {
+        const cmd = command.trim();
+        const lower = cmd.toLowerCase();
+        if (['show notes', 'show my notes', 'read my notes'].includes(lower)) {
+          return { response: this.listNotes(), tab: 'notes' };
+        }
+        if (lower.startsWith('note that ')) {
+          return { response: this.addNote(cmd.slice(10)), tab: 'notes' };
+        }
+        if (lower.startsWith('make a note that ')) {
+          return { response: this.addNote(cmd.slice(17)), tab: 'notes' };
+        }
+        if (lower === 'make a note' || lower === 'make a note.') {
+          return { response: "ExecutiveOne AI: What would you like to note? Use 'note that <text>'.", tab: 'notes' };
+        }
+        return null;
+      }
+    };
+
+    // 5. ClockTimerModule (ClockTimerModule.java — upgraded with live countdowns)
+    const ClockTimerModule = {
+      category: CommandCategory.CLOCK,
+      TIMER_REGEX: /^set timer for\s+(\d+)\s*(second|seconds|minute|minutes)$/i,
+      handleCommand(command) {
+        const cmd = command.trim().toLowerCase();
+
+        if (['time', 'time.', 'current time', 'current time.'].includes(cmd)) {
+          const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            + ' (' + new Date().toISOString().slice(0, 10) + ')';
+          return { response: `ExecutiveOne AI: Current local time is ${now}.`, tab: 'clockmath' };
+        }
+
+        const m = cmd.match(this.TIMER_REGEX);
+        if (m) {
+          const value = parseInt(m[1], 10);
+          const unit = m[2];
+          if (value <= 0) {
+            return { response: 'ExecutiveOne AI: Please specify a timer duration greater than zero.', tab: 'clockmath' };
+          }
+          const totalSec = unit.startsWith('minute') ? value * 60 : value;
+          const timerId = 'TMR-' + Date.now().toString().slice(-4);
+          const timerObj = {
+            id: timerId,
+            label: `${value} ${unit}`,
+            remainingSec: totalSec,
+            completed: false
+          };
+          timerObj.intervalId = setInterval(() => {
+            if (timerObj.remainingSec > 0) {
+              timerObj.remainingSec -= 1;
+              updateTopTimerPill();
+              if (appState.activeTab === 'clockmath') renderCurrentTab();
+            } else {
+              clearInterval(timerObj.intervalId);
+              timerObj.completed = true;
+              updateTopTimerPill();
+              const doneMsg = `ExecutiveOne AI: Your ${value} ${unit} timer has completed!`;
+              showToast(doneMsg);
+              speakFeedback(doneMsg);
+              if (appState.activeTab === 'clockmath') renderCurrentTab();
+            }
+          }, 1000);
+
+          appState.clockTimers.unshift(timerObj);
+          updateTopTimerPill();
+          return {
+            response: `ExecutiveOne AI: Timer successfully configured for ${value} ${unit}.`,
+            tab: 'clockmath'
+          };
+        }
+
+        if (cmd.includes('alarm')) {
+          return { response: 'ExecutiveOne AI: Alarm functionality is logged in Clock & Timers.', tab: 'clockmath' };
+        }
+        if (cmd.includes('stopwatch')) {
+          return { response: 'ExecutiveOne AI: Stopwatch ready in Clock & Timers.', tab: 'clockmath' };
+        }
+
+        return null;
+      }
+    };
+
+    // 6. MathUtilsModule (MathUtilsModule.java — exact 1:1 port)
+    const MathUtilsModule = {
+      category: CommandCategory.MATH,
+      RANGE_REGEX: /^pick a number between (-?\d+) and (-?\d+)\.?$/i,
+      PRIME_REGEX: /^is (-?\d+) prime\??$/i,
+      DIV_REGEX: /^is (-?\d+) divisible by (-?\d+)\??$/i,
+      PF_REGEX: /^prime factorization of (\d+)\.?$/i,
+      SQRT_REGEX: /^square root of (\d+(?:\.\d+)?)\.?$/i,
+
+      isPrime(n) {
+        if (n < 2) return false;
+        if (n === 2 || n === 3) return true;
+        if (n % 2 === 0 || n % 3 === 0) return false;
+        for (let i = 5; i * i <= n; i += 6) {
+          if (n % i === 0 || n % (i + 2) === 0) return false;
+        }
+        return true;
+      },
+
+      primeFactors(n) {
+        const factors = [];
+        if (n < 2) return factors;
+        let temp = n;
+        for (let d = 2; d * d <= temp; d++) {
+          while (temp % d === 0) {
+            factors.push(d);
+            temp = Math.floor(temp / d);
+          }
+        }
+        if (temp > 1) factors.push(temp);
+        return factors;
+      },
+
+      recordResult(query, answer) {
+        appState.mathHistoryBlocks.unshift({
+          id: 'MTH-' + Date.now().toString().slice(-4),
+          query,
+          answer,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+      },
+
+      handleCommand(command) {
+        const cmd = command.trim().toLowerCase();
+        let out = null;
+
+        if (['heads or tails', 'heads or tails.', 'flip a coin', 'flip a coin.'].includes(cmd)) {
+          out = `ExecutiveOne AI: ${Math.random() < 0.5 ? 'Heads' : 'Tails'}`;
+        } else if (['pick a random number', 'pick a random number.'].includes(cmd)) {
+          out = `ExecutiveOne AI: ${Math.floor(Math.random() * 101)}`;
+        } else if (this.RANGE_REGEX.test(cmd)) {
+          const m = cmd.match(this.RANGE_REGEX);
+          let low = parseInt(m[1], 10);
+          let high = parseInt(m[2], 10);
+          if (low > high) [low, high] = [high, low];
+          const val = Math.floor(Math.random() * (high - low + 1)) + low;
+          out = `ExecutiveOne AI: ${val}`;
+        } else if (['roll the dice', 'roll the dice.'].includes(cmd)) {
+          const d1 = Math.floor(Math.random() * 6) + 1;
+          const d2 = Math.floor(Math.random() * 6) + 1;
+          out = `ExecutiveOne AI: Rolled ${d1} and ${d2}`;
+        } else if (['roll a die', 'roll a die.'].includes(cmd)) {
+          out = `ExecutiveOne AI: Rolled ${Math.floor(Math.random() * 6) + 1}`;
+        } else if (this.PRIME_REGEX.test(cmd)) {
+          const num = parseInt(cmd.match(this.PRIME_REGEX)[1], 10);
+          out = `ExecutiveOne AI: ${num} is ${this.isPrime(num) ? 'prime.' : 'not prime.'}`;
+        } else if (this.DIV_REGEX.test(cmd)) {
+          const m = cmd.match(this.DIV_REGEX);
+          const a = parseInt(m[1], 10);
+          const b = parseInt(m[2], 10);
+          out = b === 0
+            ? 'ExecutiveOne AI: Cannot divide by zero.'
+            : `ExecutiveOne AI: ${a} is ${a % b === 0 ? 'divisible' : 'not divisible'} by ${b}.`;
+        } else if (this.PF_REGEX.test(cmd)) {
+          const num = parseInt(cmd.match(this.PF_REGEX)[1], 10);
+          out = num < 2
+            ? 'ExecutiveOne AI: Prime factorization is defined for integers greater than 1.'
+            : `ExecutiveOne AI: Prime factors of ${num} -> [${this.primeFactors(num).join(', ')}]`;
+        } else if (this.SQRT_REGEX.test(cmd)) {
+          const val = parseFloat(cmd.match(this.SQRT_REGEX)[1]);
+          out = `ExecutiveOne AI: sqrt(${val}) = ${Math.sqrt(val)}`;
+        }
+
+        if (out) {
+          this.recordResult(command.trim(), out);
+          return { response: out, tab: 'clockmath' };
+        }
+        return null;
+      }
+    };
+
+    // 7. DeviceAssistantModule (DeviceAssistantModule.java)
+    const DeviceAssistantModule = {
+      category: CommandCategory.DEVICE,
+      DEVICE_KEYWORDS: [
+        'wallet', 'notification', 'voicemail', 'contact', 'nickname', 'translation',
+        'define ', 'spell ', 'capital of', 'population of', 'weather', 'sunrise',
+        'sunset', 'humidity', 'wind', 'radio', 'music', 'song', 'podcast', 'news',
+        'stock', 'market cap', 'flashlight', 'volume', 'brightness', 'bluetooth',
+        'dark mode', 'low power', 'night shift', 'do not disturb', 'camera', 'selfie',
+        'sports', 'reminder', 'calendar', 'maps', 'location', 'find my'
+      ],
+      handleCommand(command) {
+        const input = command.trim();
+        const lower = input.toLowerCase();
+        const matched = this.DEVICE_KEYWORDS.some(k => lower.includes(k));
+        if (matched) {
+          appState.commsBlocks.unshift({
+            id: 'DEV-' + Date.now().toString().slice(-4),
+            channel: 'Device / Assistant Hook',
+            content: input,
+            gpsAttached: appState.locationSharingActive,
+            locale: appState.voiceLocale
+          });
+          return {
+            response: `ExecutiveOne AI: I recognized your device-related request: '${input}'. The required device or external integration is queued.`,
+            tab: 'comms'
+          };
+        }
+        return null;
+      }
+    };
+
+    const JAVA_PORTED_MODULES = [
+      NavigationModule,
+      AffectiveFunModule,
+      SearchWebModule,
+      NotesManagerModule,
+      ClockTimerModule,
+      MathUtilsModule,
+      DeviceAssistantModule
+    ];
+
+    // =========================================================================
+    // SPEECH RECOGNITION & SYNTHESIS
+    // =========================================================================
+    function initSpeechRecognition() {
+      try {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          appState.recognitionSupported = false;
+          appState.micFallbackNotice = 'SpeechRecognition API is not exposed in this browser/iframe. Use the command input or quick triggers.';
+          updateVoiceUI();
+          return;
+        }
+
+        const rec = new SpeechRec();
+        rec.continuous = false;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        rec.lang = appState.voiceLocale;
+
+        rec.onstart = () => {
+          appState.isListening = true;
+          appState.interimTranscript = '';
+          appState.micFallbackNotice = '';
+          updateVoiceUI();
+          showToast(`Listening (${localeRegistry[appState.voiceLocale].label})...`);
+        };
+
+        rec.onresult = (event) => {
+          let interim = '';
+          let finalText = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalText += transcript;
+            else interim += transcript;
+          }
+          appState.interimTranscript = interim.trim();
+          if (finalText.trim()) {
+            appState.finalTranscript = finalText.trim();
+            appState.interimTranscript = '';
+            const topInp = document.getElementById('top-ai-input');
+            if (topInp) topInp.value = appState.finalTranscript;
+            updateVoiceUI();
+            processDynamicVoiceCommand(appState.finalTranscript, 'voice');
+          } else {
+            updateVoiceUI();
+          }
+        };
+
+        rec.onerror = (event) => {
+          appState.isListening = false;
+          appState.interimTranscript = '';
+          appState.micFallbackNotice = `Speech recognition status: ${event.error}. Command input remains active.`;
+          updateVoiceUI();
+          if (appState.activeTab === 'voice') renderCurrentTab();
+        };
+
+        rec.onend = () => {
+          appState.isListening = false;
+          appState.interimTranscript = '';
+          updateVoiceUI();
+          if (appState.activeTab === 'voice') renderCurrentTab();
+        };
+
+        appState.recognitionInstance = rec;
+        appState.recognitionSupported = true;
+      } catch (_) {
+        appState.recognitionSupported = false;
+        appState.micFallbackNotice = 'Speech recognition unavailable here. Use the command bar.';
+      }
+      updateVoiceUI();
+    }
+
+    function startVoiceListening() {
+      if (!appState.recognitionSupported || !appState.recognitionInstance) {
+        appState.micFallbackNotice = 'Live microphone capture is unavailable in this environment. Type or click any command trigger.';
+        showToast('Mic unavailable here — use command box.');
+        updateVoiceUI();
+        if (appState.activeTab === 'voice') renderCurrentTab();
+        return;
+      }
+      try {
+        if (appState.speechSynthesisSupported && window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+        }
+        appState.recognitionInstance.lang = appState.voiceLocale;
+        appState.interimTranscript = '';
+        appState.micFallbackNotice = '';
+        appState.recognitionInstance.start();
+      } catch (_) {
+        appState.isListening = false;
+        updateVoiceUI();
+      }
+    }
+
+    function stopVoiceListening() {
+      try {
+        if (appState.recognitionInstance && appState.isListening) appState.recognitionInstance.stop();
+      } catch (_) {}
+      appState.isListening = false;
+      appState.interimTranscript = '';
+      updateVoiceUI();
+      if (appState.activeTab === 'voice') renderCurrentTab();
+    }
+
+    function toggleVoiceListening() {
+      if (appState.isListening) {
+        stopVoiceListening();
+        showToast('Microphone stopped.');
+      } else {
+        startVoiceListening();
+      }
+    }
+
+    function toggleVoiceMute() {
+      appState.isMuted = !appState.isMuted;
+      if (appState.isMuted && appState.speechSynthesisSupported && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      updateVoiceUI();
+      if (appState.activeTab === 'voice') renderCurrentTab();
+      showToast(appState.isMuted ? 'Voice feedback muted.' : 'Voice feedback unmuted.');
+    }
+
+    function speakFeedback(text) {
+      if (!text) return;
+      if (appState.voiceFeedbackReadoutEnabled) appState.lastSpokenReadout = text;
+      if (appState.isMuted || !appState.speechSynthesisSupported) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = appState.voiceLocale;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    function updateTopTimerPill() {
+      const pill = document.getElementById('active-timer-pill');
+      if (!pill) return;
+      const active = appState.clockTimers.find(t => !t.completed && t.remainingSec > 0);
+      if (active) {
+        pill.classList.remove('hidden');
+        pill.textContent = `Timer (${active.label}): ${formatCountdown(active.remainingSec)}`;
+      } else {
+        pill.classList.add('hidden');
+      }
+    }
+
+    function updateVoiceUI() {
+      const listening = appState.isListening;
+      const muted = appState.isMuted;
+
+      const topListenLabel = document.getElementById('top-listen-label');
+      const topListenBtn = document.getElementById('top-listen-btn');
+      if (topListenLabel && topListenBtn) {
+        topListenLabel.textContent = listening ? 'Stop Listening' : 'Start Listening';
+        topListenBtn.className = listening
+          ? 'min-h-[40px] px-3 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 whitespace-nowrap shadow-xs'
+          : 'min-h-[40px] px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 whitespace-nowrap shadow-xs';
+      }
+
+      const topMuteIcon = document.getElementById('top-mute-icon');
+      const topMuteLabel = document.getElementById('top-mute-label');
+      if (topMuteIcon) topMuteIcon.setAttribute('data-lucide', muted ? 'volume-x' : 'volume-2');
+      if (topMuteLabel) topMuteLabel.textContent = muted ? 'Muted' : 'Unmuted';
+
+      const mobileMuteIcon = document.getElementById('mobile-mute-icon');
+      if (mobileMuteIcon) mobileMuteIcon.setAttribute('data-lucide', muted ? 'volume-x' : 'volume-2');
+
+      const sideState = document.getElementById('sidebar-voice-state');
+      if (sideState) {
+        sideState.textContent = listening ? 'Listening' : (muted ? 'Muted' : 'Unmuted');
+        sideState.className = listening
+          ? 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-700 text-slate-300';
+      }
+
+      const sideListenLabel = document.getElementById('sidebar-listen-label');
+      if (sideListenLabel) sideListenLabel.textContent = listening ? 'Stop Mic' : 'Start Mic';
+
+      const sideMuteLabel = document.getElementById('sidebar-mute-label');
+      if (sideMuteLabel) sideMuteLabel.textContent = muted ? 'Muted' : 'Unmuted';
+
+      const sideMuteIcon = document.getElementById('sidebar-mute-icon');
+      if (sideMuteIcon) sideMuteIcon.setAttribute('data-lucide', muted ? 'volume-x' : 'volume-2');
+
+      const pill = document.getElementById('stt-status-pill');
+      const dot = document.getElementById('stt-dot');
+      const statusLbl = document.getElementById('stt-status-label');
+      const catPill = document.getElementById('active-category-pill');
+      const finalEl = document.getElementById('stt-final-text');
+      const interimEl = document.getElementById('stt-interim-text');
+      const ttsLbl = document.getElementById('tts-status-label');
+
+      if (pill && dot && statusLbl) {
+        if (listening) {
+          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+          statusLbl.textContent = `Listening (${appState.voiceLocale})`;
+        } else {
+          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0';
+          dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+          statusLbl.textContent = 'Mic Standby';
+        }
+      }
+      if (catPill) catPill.textContent = `Category: ${appState.activeCategory}`;
+      if (finalEl) finalEl.textContent = appState.finalTranscript || '—';
+      if (interimEl) interimEl.textContent = appState.interimTranscript ? `(${appState.interimTranscript}...)` : '';
+      if (ttsLbl) {
+        ttsLbl.textContent = muted ? 'Voice Feedback: Muted' : 'Voice Feedback: Unmuted';
+        ttsLbl.className = muted ? 'text-amber-400 font-semibold' : 'text-emerald-400 font-semibold';
+      }
+
+      updateModuleCounts();
+      lucide.createIcons();
+    }
+
+    function updateModuleCounts() {
+      const counts = {
+        dashboard: appState.scheduleBlocks.length,
+        voice: appState.commandHistory.length,
+        notes: appState.notesBlocks.length + appState.searchHistoryBlocks.length,
+        clockmath: appState.clockTimers.length + appState.mathHistoryBlocks.length,
+        travel: appState.travelBlocks.length,
+        healthcare: appState.healthBlocks.length,
+        comms: appState.commsBlocks.length + (appState.locationSharingActive ? 1 : 0),
+        panchangam: appState.panchangBlocks.length,
+        expenses: appState.expenseBlocks.length,
+        safety: appState.safetyBlocks.length + (appState.safetyCheckInRemainingSec > 0 ? 1 : 0),
+        blueprint: 7
+      };
+      Object.entries(counts).forEach(([key, val]) => {
+        const el = document.getElementById(`badge-${key}`);
+        if (el) el.textContent = String(val);
+      });
+    }
+
+    // =========================================================================
+    // UNIFIED COMMAND DISPATCHER (ExecutiveOneMain.dispatch + Executive Blocks)
+    // =========================================================================
+    function executeCommandFromInput(inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const raw = inp.value.trim();
+      if (!raw) {
+        showToast('Enter or speak a command first.');
+        return;
+      }
+      appState.finalTranscript = raw;
+      updateVoiceUI();
+      processDynamicVoiceCommand(raw, 'text');
+    }
+
+    function processDynamicVoiceCommand(rawText, source = 'voice') {
+      const text = rawText.trim();
+      const lower = text.toLowerCase();
+      const loc = localeRegistry[appState.voiceLocale] || localeRegistry['en-IN'];
+      const c = cityData[appState.city];
+
+      let intent = 'COMMAND_DISPATCHED';
+      let targetModule = appState.activeTab;
+      let actionSummary = '';
+      let spokenText = '';
+
+      // 1. AssistantConfig "about" command (mirrors ExecutiveOneMain.dispatch)
+      if (lower === 'about') {
+        intent = 'ABOUT_ASSISTANT';
+        appState.activeCategory = CommandCategory.NAVIGATION.key;
+        actionSummary = `${AssistantConfig.ASSISTANT_NAME} | Version: ${AssistantConfig.VERSION} | ${AssistantConfig.ASSISTANT_TYPE}`;
+        spokenText = actionSummary;
+      }
+      // 2. Voice control commands
+      else if (/\b(mute|silence|quiet)\b/.test(lower) && !/\bunmute\b/.test(lower)) {
+        intent = 'MUTE_FEEDBACK';
+        appState.isMuted = true;
+        if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+        actionSummary = 'Voice feedback muted.';
+      } else if (/\b(unmute|voice on)\b/.test(lower)) {
+        intent = 'UNMUTE_FEEDBACK';
+        appState.isMuted = false;
+        actionSummary = 'Voice feedback unmuted.';
+        spokenText = `${loc.spokenPrefix}. Voice feedback unmuted.`;
+      } else if (/\b(stop listening|stop mic)\b/.test(lower)) {
+        intent = 'STOP_LISTENING';
+        stopVoiceListening();
+        actionSummary = 'Stopped microphone listening.';
+      }
+      // 3. Executive Workspace Commands (Expenses, Travel, Health, Comms, Safety, Panchangam)
+      else if (/\b(expense|spent|paid|bill|cost|rupees|rs\.?|₹|\$)\b/.test(lower)) {
+        intent = 'ADD_EXPENSE_BLOCK';
+        appState.activeCategory = CommandCategory.EXECUTIVE.key;
+        targetModule = 'expenses';
+        const amtMatch = text.match(/(?:₹|rs\.?|inr|\$)?\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/i);
+        const amount = amtMatch ? parseFloat(amtMatch[1].replace(/,/g, '')) : 250;
+        const category = /\b(doctor|hospital|medicine|pharmacy|health|clinic)\b/i.test(lower)
+          ? 'Medical'
+          : /\b(flight|train|bus|cab|taxi|hotel|travel|trip)\b/i.test(lower)
+          ? 'Travel'
+          : 'General';
+        appState.expenseBlocks.unshift({
+          id: 'EXP-' + Date.now().toString().slice(-4),
+          title: text.slice(0, 85),
+          category,
+          amount,
+          locale: appState.voiceLocale,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        switchTab('expenses');
+        actionSummary = `Created ${category} expense block (${amount}) in Expenses & Vault.`;
+        spokenText = `${loc.spokenPrefix}. Added ${category} expense ${amount}.`;
+      } else if (/\b(travel|trip|flight|train|bus|cab|route|journey)\b/.test(lower)) {
+        intent = 'ADD_TRAVEL_BLOCK';
+        appState.activeCategory = CommandCategory.EXECUTIVE.key;
+        targetModule = 'travel';
+        const mode = /\b(flight|air)\b/i.test(lower) ? 'Flight'
+          : /\b(train|rail)\b/i.test(lower) ? 'Train'
+          : /\b(bus|sleeper)\b/i.test(lower) ? 'Bus'
+          : /\b(cab|taxi|car)\b/i.test(lower) ? 'Cab' : 'Multi-Modal';
+        const routeMatch = text.match(/\b(?:from\s+)?([a-zA-Z\s]+?)\s+(?:to|->)\s+([a-zA-Z\s]+?)(?:\s+(?:by|via|on|at|tomorrow|today)\b|$)/i);
+        const origin = routeMatch ? routeMatch[1].trim() : c.name;
+        const destination = routeMatch ? routeMatch[2].trim() : 'Specified Destination';
+        appState.travelBlocks.unshift({
+          id: 'TRV-' + Date.now().toString().slice(-4),
+          origin,
+          destination,
+          mode,
+          notes: text.slice(0, 90),
+          locale: appState.voiceLocale
+        });
+        switchTab('travel');
+        actionSummary = `Created ${mode} travel block: ${origin} -> ${destination}.`;
+        spokenText = `${loc.spokenPrefix}. Added ${mode} trip from ${origin} to ${destination}.`;
+      } else if (/\b(doctor|cardiologist|physician|hospital|clinic|medicine|tablet|dose|appointment|health)\b/.test(lower)) {
+        intent = 'ADD_HEALTH_BLOCK';
+        appState.activeCategory = CommandCategory.EXECUTIVE.key;
+        targetModule = 'healthcare';
+        const timeMatch = text.match(/\b(\d{1,2}(?::\d{2})?\s*(?:am|pm))\b/i);
+        const slot = timeMatch ? timeMatch[1].toUpperCase() : 'Scheduled Time';
+        const kind = /\b(medicine|tablet|dose|pill)\b/i.test(lower) ? 'Medication Block' : 'Appointment Block';
+        appState.healthBlocks.unshift({
+          id: 'HLT-' + Date.now().toString().slice(-4),
+          kind,
+          title: text.slice(0, 85),
+          slot,
+          locale: appState.voiceLocale
+        });
+        switchTab('healthcare');
+        actionSummary = `Created ${kind} ("${text.slice(0, 50)}") in Medical & Healthcare.`;
+        spokenText = `${loc.spokenPrefix}. Added ${kind}.`;
+      } else if (/\b(message|whatsapp|email|call|sms|live location|share location)\b/.test(lower)) {
+        intent = 'ADD_COMMS_BLOCK';
+        appState.activeCategory = CommandCategory.DEVICE.key;
+        targetModule = 'comms';
+        if (/\b(live location|share location)\b/i.test(lower)) {
+          appState.locationSharingActive = true;
+          const dot = document.getElementById('sidebar-live-dot');
+          if (dot) dot.classList.remove('hidden');
+        }
+        const channel = /\b(email)\b/i.test(lower) ? 'Email' : /\b(call)\b/i.test(lower) ? 'Call' : 'WhatsApp / Alert';
+        appState.commsBlocks.unshift({
+          id: 'COM-' + Date.now().toString().slice(-4),
+          channel,
+          content: text.slice(0, 100),
+          gpsAttached: appState.locationSharingActive,
+          locale: appState.voiceLocale
+        });
+        switchTab('comms');
+        actionSummary = `Created communication block (${channel}) in Comms & Live GPS.`;
+        spokenText = `${loc.spokenPrefix}. Added ${channel} block.`;
+      } else if (/\b(safety contact|emergency contact|check-in|check in|sos)\b/.test(lower)) {
+        intent = 'ADD_SAFETY_BLOCK';
+        appState.activeCategory = CommandCategory.EXECUTIVE.key;
+        targetModule = 'safety';
+        const minMatch = text.match(/\b(\d+)\s*(?:min|mins|minute|minutes)\b/i);
+        if (minMatch) startSafetyCheckInTimer(parseInt(minMatch[1], 10));
+        appState.safetyBlocks.unshift({
+          id: 'SAF-' + Date.now().toString().slice(-4),
+          detail: text.slice(0, 90),
+          timerMinutes: minMatch ? parseInt(minMatch[1], 10) : null,
+          locale: appState.voiceLocale
+        });
+        switchTab('safety');
+        actionSummary = 'Updated Safety & SOS Hub.';
+        spokenText = `${loc.spokenPrefix}. Updated Safety and SOS Hub.`;
+      } else if (/\b(panchangam|muhurtham|rahu|tithi|nakshatra|abhijit)\b/.test(lower)) {
+        intent = 'ADD_PANCHANG_BLOCK';
+        appState.activeCategory = CommandCategory.EXECUTIVE.key;
+        targetModule = 'panchangam';
+        appState.panchangBlocks.unshift({
+          id: 'PAN-' + Date.now().toString().slice(-4),
+          note: text.slice(0, 90),
+          city: c.name,
+          locale: appState.voiceLocale
+        });
+        switchTab('panchangam');
+        actionSummary = `Saved Panchangam block for ${c.name}.`;
+        spokenText = `${loc.spokenPrefix}. Saved Panchangam block.`;
+      }
+      // 4. Java-Ported CommandModule Chain (Navigation -> Affective -> Search -> Notes -> Clock -> Math -> Device)
+      else {
+        let matchedJavaModule = null;
+        let javaResult = null;
+        for (const mod of JAVA_PORTED_MODULES) {
+          const res = mod.handleCommand(text);
+          if (res) {
+            matchedJavaModule = mod;
+            javaResult = res;
+            break;
+          }
+        }
+
+        if (matchedJavaModule && javaResult) {
+          intent = `${matchedJavaModule.category.key}_COMMAND`;
+          appState.activeCategory = matchedJavaModule.category.key;
+          actionSummary = javaResult.response;
+          spokenText = javaResult.response.replace(/https?:\/\/\S+/g, 'link generated');
+          if (javaResult.tab) {
+            targetModule = javaResult.tab;
+            switchTab(javaResult.tab);
+          }
+        } else {
+          // 5. Fallback: Dynamic Schedule / Task Block
+          intent = 'ADD_SCHEDULE_BLOCK';
+          appState.activeCategory = CommandCategory.EXECUTIVE.key;
+          targetModule = 'dashboard';
+          const timeMatch = text.match(/\b(\d{1,2}(?::\d{2})?\s*(?:am|pm))\b/i);
+          const slotTime = timeMatch ? timeMatch[1].toUpperCase() : 'Dynamic Slot';
+          const cleanTitle = text.replace(/\b(add|create|schedule|new|block|task|meeting|remind me to)\b/gi, '').trim() || text;
+          appState.scheduleBlocks.unshift({
+            id: 'SCH-' + Date.now().toString().slice(-4),
+            title: cleanTitle.slice(0, 85),
+            time: slotTime,
+            completed: false,
+            locale: appState.voiceLocale
+          });
+          switchTab('dashboard');
+          actionSummary = `Created schedule block: "${cleanTitle}" (${slotTime}).`;
+          spokenText = `${loc.spokenPrefix}. Added block ${cleanTitle}.`;
+        }
+      }
+
+      const logEntry = {
+        id: 'CMD-' + Date.now().toString().slice(-4),
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        source,
+        category: appState.activeCategory,
+        locale: appState.voiceLocale,
+        transcript: text,
+        intent,
+        targetModule,
+        actionSummary
+      };
+
+      appState.lastCommandInput = text;
+      appState.lastParsedIntent = logEntry;
+      appState.lastExecutedAction = actionSummary;
+      appState.commandHistory.unshift(logEntry);
+
+      updateVoiceUI();
+      showToast(actionSummary.split('\n')[0]);
+      speakFeedback(spokenText);
+
+      if (appState.activeTab === 'voice') renderCurrentTab();
+    }
+
+    // =========================================================================
+    // NAVIGATION & LAYOUT CONTROLS
+    // =========================================================================
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-xs');
+          btn.classList.remove('text-slate-300', 'text-indigo-300');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-xs');
+          btn.classList.add(btn.dataset.tab === 'blueprint' ? 'text-indigo-300' : 'text-slate-300');
+        }
+      });
+      const sidebar = document.getElementById('sidebar');
+      if (sidebar && !sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        sidebar.classList.add('-translate-x-full');
+      }
+      renderCurrentTab();
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('sidebar');
+      if (sb) sb.classList.toggle('-translate-x-full');
+    }
+
+    function setDeviceLayout(mode) {
+      appState.deviceLayout = mode;
+      const stage = document.getElementById('device-stage');
+      if (stage) {
+        stage.classList.remove('device-frame-auto', 'device-frame-mobile', 'device-frame-tablet', 'device-frame-desktop');
+        if (mode === 'mobile') stage.classList.add('device-frame-mobile');
+        else if (mode === 'tablet') stage.classList.add('device-frame-tablet');
+        else stage.classList.add('device-frame-desktop');
+      }
+      document.querySelectorAll('.device-btn').forEach(btn => {
+        if (btn.dataset.device === mode) {
+          btn.classList.add('bg-indigo-600', 'text-white');
+          btn.classList.remove('text-slate-300');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white');
+          btn.classList.add('text-slate-300');
+        }
+      });
+      showToast(`Layout switched to ${mode.toUpperCase()}`);
+      renderCurrentTab();
+    }
+
+    function updateCity(val) {
+      appState.city = val;
+      showToast(`Location context updated to ${cityData[val].name}`);
+      renderCurrentTab();
+    }
+
+    function updateTradition(val) {
+      appState.tradition = val;
+      showToast(`Panchangam tradition set to ${val}`);
+      renderCurrentTab();
+    }
+
+    function updateVoiceLocale(val) {
+      appState.voiceLocale = val;
+      if (appState.recognitionInstance) appState.recognitionInstance.lang = val;
+      const meta = localeRegistry[val];
+      showToast(`Language set to ${meta ? meta.label : val}`);
+      updateVoiceUI();
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      const container = document.getElementById('main-viewport');
+      if (!container) return;
+      switch (appState.activeTab) {
+        case 'dashboard':  container.innerHTML = renderDashboardView(); break;
+        case 'voice':      container.innerHTML = renderVoiceStudioView(); break;
+        case 'notes':      container.innerHTML = renderNotesSearchView(); break;
+        case 'clockmath':  container.innerHTML = renderClockMathView(); break;
+        case 'travel':     container.innerHTML = renderTravelView(); break;
+        case 'healthcare': container.innerHTML = renderHealthcareView(); break;
+        case 'comms':      container.innerHTML = renderCommsView(); break;
+        case 'panchangam': container.innerHTML = renderPanchangamView(); break;
+        case 'expenses':   container.innerHTML = renderExpensesView(); break;
+        case 'safety':     container.innerHTML = renderSafetyView(); break;
+        case 'blueprint':  container.innerHTML = renderJavaBridgeView(); break;
+      }
+      updateModuleCounts();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // VIEW 1: EXECUTIVE DASHBOARD
+    // =========================================================================
+    function renderDashboardView() {
+      const c = cityData[appState.city];
+      const loc = localeRegistry[appState.voiceLocale] || localeRegistry['en-IN'];
+
+      const cards = [
+        { tab: 'voice', title: 'Voice & Command Studio', sub: `${loc.short} • ${appState.activeCategory}`, icon: 'mic', color: 'amber', count: appState.commandHistory.length },
+        { tab: 'notes', title: 'Notes & Search Hub', sub: 'NotesManager + SearchWeb', icon: 'file-text', color: 'cyan', count: appState.notesBlocks.length + appState.searchHistoryBlocks.length },
+        { tab: 'clockmath', title: 'Clock, Timers & Math', sub: 'ClockTimer + MathUtils', icon: 'calculator', color: 'lime', count: appState.clockTimers.length + appState.mathHistoryBlocks.length },
+        { tab: 'travel', title: 'Smart Travel & Maps', sub: 'NavigationModule + Trips', icon: 'plane', color: 'sky', count: appState.travelBlocks.length },
+        { tab: 'healthcare', title: 'Medical & Healthcare', sub: 'Care & Medication Blocks', icon: 'heart-pulse', color: 'rose', count: appState.healthBlocks.length },
+        { tab: 'comms', title: 'Comms, Device & GPS', sub: appState.locationSharingActive ? 'GPS Active' : 'DeviceAssistant', icon: 'radio', color: 'emerald', count: appState.commsBlocks.length },
+        { tab: 'panchangam', title: 'Daily Panchangam', sub: `${appState.tradition} • ${c.abhijit.split('–')[0]}`, icon: 'sun', color: 'amber', count: appState.panchangBlocks.length },
+        { tab: 'expenses', title: 'Expenses & Vault', sub: 'Dynamic Cost Blocks', icon: 'wallet', color: 'purple', count: appState.expenseBlocks.length }
+      ];
+
+      return `
+        <div class="fade-in space-y-6">
+          <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-800 shadow-lg space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-amber-300 text-[11px] font-semibold mb-1.5">
+                  <i data-lucide="cpu" class="w-3.5 h-3.5"></i> ${AssistantConfig.ASSISTANT_NAME} v${AssistantConfig.VERSION} • ${AssistantConfig.ASSISTANT_TYPE}
+                </div>
+                <h1 class="text-xl sm:text-2xl font-bold text-white">Unified Java + Web Command Workspace</h1>
+                <p class="text-xs text-slate-400 mt-1">${c.name} • ${c.weather} • ${appState.tradition} Tradition</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="toggleVoiceListening()" class="min-h-[42px] px-4 py-2.5 rounded-xl ${appState.isListening ? 'bg-rose-600 hover:bg-rose-500' : 'bg-indigo-600 hover:bg-indigo-500'} text-white font-bold text-xs flex items-center gap-2 transition">
+                  <i data-lucide="${appState.isListening ? 'square' : 'mic'}" class="w-4 h-4"></i>
+                  <span>${appState.isListening ? 'Stop Listening' : 'Start Listening'}</span>
+                </button>
+                <button onclick="toggleVoiceMute()" class="min-h-[42px] px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-bold text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="${appState.isMuted ? 'volume-x' : 'volume-2'}" class="w-4 h-4"></i>
+                  <span>${appState.isMuted ? 'Unmute' : 'Mute'}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Java + Executive Command Triggers -->
+            <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-semibold text-slate-400">Quick Commands:</span>
+              ${[
+                'about',
+                'modules',
+                'is 97 prime',
+                'prime factorization of 84',
+                'note that Deploy ExecutiveOne API',
+                'web search Spring Boot 3 REST',
+                'set timer for 10 seconds',
+                'directions to Kempegowda Airport',
+                'tell me a joke'
+              ].map(cmd => `
+                <button onclick="processDynamicVoiceCommand('${cmd.replace(/'/g, "\\'")}', 'trigger')" class="min-h-[34px] text-[11px] px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                  "${cmd}"
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Module Overview Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${cards.map(m => `
+              <button onclick="switchTab('${m.tab}')" class="min-h-[72px] p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-indigo-500 transition text-left flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-${m.color}-500/15 text-${m.color}-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="${m.icon}" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-xs text-white truncate">${m.title}</div>
+                    <div class="text-[11px] text-slate-400 truncate mt-0.5">${m.sub}</div>
+                  </div>
+                </div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-800 text-indigo-300 border border-slate-700 shrink-0">${m.count}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Dynamic Schedule & Task Blocks -->
+          <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-bold text-base text-white">Dynamic Schedule & Task Blocks (${appState.scheduleBlocks.length})</h2>
+                <p class="text-xs text-slate-400">Any unrecognized natural speech creates a schedule block automatically</p>
+              </div>
+              ${appState.scheduleBlocks.length > 0 ? `
+                <button onclick="appState.scheduleBlocks=[]; renderCurrentTab()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-400 border border-slate-700 text-xs font-semibold">Clear All</button>
+              ` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input id="dash-block-title" type="text" placeholder="Task or meeting title..." class="sm:col-span-2 min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500" />
+              <input id="dash-block-time" type="text" placeholder="Time (e.g., 04:30 PM)" class="min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500" />
+              <button onclick="addScheduleBlockFromUI()" class="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i> Add Block
+              </button>
+            </div>
+
+            ${appState.scheduleBlocks.length === 0 ? `
+              <div class="p-6 rounded-xl bg-slate-800/40 border border-dashed border-slate-700 text-center text-xs text-slate-400">
+                No schedule blocks yet. Speak or type any task above to create one.
+              </div>
+            ` : `
+              <div class="space-y-2.5">
+                ${appState.scheduleBlocks.map(b => `
+                  <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <button onclick="toggleScheduleBlockDone('${b.id}')" class="min-w-[36px] min-h-[36px] rounded-lg border ${b.completed ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-slate-900 border-slate-600 text-slate-400'} flex items-center justify-center shrink-0">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                      </button>
+                      <div class="min-w-0">
+                        <span class="text-xs font-bold text-amber-300">${b.time}</span>
+                        <div class="font-bold text-sm text-white truncate mt-0.5 ${b.completed ? 'line-through text-slate-400' : ''}">${b.title}</div>
+                      </div>
+                    </div>
+                    <button onclick="deleteScheduleBlock('${b.id}')" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-400">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function addScheduleBlockFromUI() {
+      const tEl = document.getElementById('dash-block-title');
+      const tmEl = document.getElementById('dash-block-time');
+      const title = tEl ? tEl.value.trim() : '';
+      const time = (tmEl && tmEl.value.trim()) ? tmEl.value.trim() : 'Dynamic Slot';
+      if (!title) return showToast('Enter a block title first.');
+      processDynamicVoiceCommand(`Add block ${title} at ${time}`, 'form');
+    }
+
+    function toggleScheduleBlockDone(id) {
+      appState.scheduleBlocks = appState.scheduleBlocks.map(b => b.id === id ? { ...b, completed: !b.completed } : b);
+      renderCurrentTab();
+    }
+
+    function deleteScheduleBlock(id) {
+      appState.scheduleBlocks = appState.scheduleBlocks.filter(b => b.id !== id);
+      showToast('Schedule block removed.');
+      renderCurrentTab();
+    }
+
+    // =========================================================================
+    // VIEW 2: VOICE & COMMAND STUDIO
+    // =========================================================================
+    function renderVoiceStudioView() {
+      const loc = localeRegistry[appState.voiceLocale] || localeRegistry['en-IN'];
+      const parsed = appState.lastParsedIntent;
+
+      return `
+        <div class="fade-in space-y-6">
+          <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-800 shadow-lg space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-white">Voice & Command Studio</h1>
+                <p class="text-xs text-slate-400 mt-0.5">Locale: <strong class="text-indigo-300">${loc.label}</strong> • Category: <strong class="text-amber-300">${appState.activeCategory}</strong></p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${['en-IN', 'ta-IN', 'kn-IN', 'hi-IN', 'te-IN', 'ml-IN', 'en-US'].map(code => `
+                  <button onclick="updateVoiceLocale('${code}')" class="min-h-[36px] px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ${appState.voiceLocale===code ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'}">
+                    ${localeRegistry[code].short}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button onclick="startVoiceListening()" ${appState.isListening ? 'disabled' : ''} class="min-h-[48px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-45 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+                <i data-lucide="mic" class="w-4 h-4"></i><span>Start Listening</span>
+              </button>
+              <button onclick="stopVoiceListening()" ${!appState.isListening ? 'disabled' : ''} class="min-h-[48px] px-4 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-45 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+                <i data-lucide="square" class="w-4 h-4"></i><span>Stop Listening</span>
+              </button>
+              <button onclick="toggleVoiceMute()" class="min-h-[48px] px-4 py-3 rounded-xl ${appState.isMuted ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700'} font-bold text-xs flex items-center justify-center gap-2 transition">
+                <i data-lucide="${appState.isMuted ? 'volume-x' : 'volume-2'}" class="w-4 h-4"></i>
+                <span>${appState.isMuted ? 'Unmute Voice Output' : 'Mute Voice Output'}</span>
+              </button>
+            </div>
+
+            ${appState.micFallbackNotice ? `
+              <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs">
+                <strong>Microphone Status:</strong> ${appState.micFallbackNotice}
+              </div>
+            ` : ''}
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="studio-cmd-input" type="text" value="${appState.lastCommandInput}" onkeydown="if(event.key==='Enter') executeCommandFromInput('studio-cmd-input')" placeholder="Enter any command (about, modules, is 31 prime, note that ..., web search ...)..." class="flex-1 min-h-[42px] px-3.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-400" />
+              <button onclick="executeCommandFromInput('studio-cmd-input')" class="min-h-[42px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">Run Command</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-slate-900 rounded-2xl p-5 border border-slate-800 space-y-3 text-xs">
+              <h2 class="font-bold text-sm text-white">Last Dispatched Output</h2>
+              ${!parsed ? `
+                <div class="p-6 rounded-xl bg-slate-800/40 border border-dashed border-slate-700 text-center text-slate-400">No command executed yet.</div>
+              ` : `
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5 font-mono text-[11px]">
+                  <div><span class="text-slate-400">category:</span> <span class="text-amber-400 font-bold">${parsed.category}</span></div>
+                  <div><span class="text-slate-400">intent:</span> <span class="text-emerald-400 font-bold">${parsed.intent}</span></div>
+                  <div><span class="text-slate-400">target_tab:</span> <span class="text-sky-400">${parsed.targetModule}</span></div>
+                </div>
+                <pre class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 whitespace-pre-wrap font-sans text-xs">${parsed.actionSummary}</pre>
+              `}
+            </div>
+
+            <div class="bg-slate-900 rounded-2xl p-5 border border-slate-800 space-y-3 text-xs">
+              <div class="flex items-center justify-between">
+                <h2 class="font-bold text-sm text-white">Command History (${appState.commandHistory.length})</h2>
+                ${appState.commandHistory.length > 0 ? `<button onclick="appState.commandHistory=[]; appState.lastParsedIntent=null; renderCurrentTab()" class="text-[11px] text-rose-400 hover:underline font-semibold">Clear</button>` : ''}
+              </div>
+              <div class="space-y-2 max-h-64 overflow-y-auto">
+                ${appState.commandHistory.length === 0 ? `<div class="p-6 rounded-xl bg-slate-800/40 border border-dashed border-slate-700 text-center text-slate-400">Empty</div>` : appState.commandHistory.map(h => `
+                  <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700 space-y-1">
+                    <div class="flex justify-between text-[10px] text-slate-400">
+                      <span class="font-bold text-indigo-300">[${h.category}] ${h.intent}</span>
+                      <span>${h.timestamp}</span>
+                    </div>
+                    <div class="font-semibold text-white">"${h.transcript}"</div>
+                    <div class="text-[11px] text-emerald-300 whitespace-pre-wrap">${h.actionSummary}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 3: NOTES & WEB SEARCH HUB (NotesManagerModule + SearchWebModule)
+    // =========================================================================
+    function renderNotesSearchView() {
+      return `
+        <div class="fade-in grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- NotesManagerModule -->
+          <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h1 class="text-lg font-bold text-white">NotesManagerModule (${appState.notesBlocks.length})</h1>
+                <p class="text-xs text-slate-400">Matches: <code>note that &lt;text&gt;</code>, <code>make a note that &lt;text&gt;</code>, <code>show notes</code></p>
+              </div>
+              ${appState.notesBlocks.length > 0 ? `<button onclick="appState.notesBlocks=[]; NotesManagerModule.saveToStorage(); renderCurrentTab()" class="text-xs text-rose-400 hover:underline">Clear</button>` : ''}
+            </div>
+
+            <div class="flex gap-2">
+              <input id="note-ui-input" type="text" onkeydown="if(event.key==='Enter') addNoteFromUI()" placeholder="Write a note..." class="flex-1 min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500" />
+              <button onclick="addNoteFromUI()" class="min-h-[40px] px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">Save Note</button>
+            </div>
+
+            ${appState.notesBlocks.length === 0 ? `
+              <div class="p-6 rounded-xl bg-slate-800/40 border border-dashed border-slate-700 text-center text-xs text-slate-400">No notes saved yet.</div>
+            ` : `
+              <div class="space-y-2 max-h-80 overflow-y-auto">
+                ${appState.notesBlocks.map(n => `
+                  <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                      <div class="font-bold text-white">${n.text}</div>
+                      <div class="text-[10px] text-slate-400 mt-0.5">${n.timestamp}</div>
+                    </div>
+                    <button onclick="appState.notesBlocks=appState.notesBlocks.filter(x=>x.id!=='${n.id}'); NotesManagerModule.saveToStorage(); renderCurrentTab()" class="min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- SearchWebModule -->
+          <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-800 space-y-4">
+            <div>
+              <h2 class="text-lg font-bold text-white">SearchWebModule (${appState.searchHistoryBlocks.length})</h2>
+              <p class="text-xs text-slate-400">Matches: <code>web search</code>, <code>youtube search</code>, <code>bing search</code>, <code>ask wikipedia about</code></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <select id="search-engine-select" class="min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs font-semibold text-white">
+                <option value="web search">Google</option>
+                <option value="youtube search">YouTube</option>
+                <option value="bing search">Bing</option>
+                <option value="search yahoo for">Yahoo</option>
+                <option value="search duck duck go for">DuckDuckGo</option>
+                <option value="ask wikipedia about">Wikipedia</option>
+              </select>
+              <input id="search-query-input" type="text" onkeydown="if(event.key==='Enter') runSearchFromUI()" placeholder="Search query..." class="sm:col-span-2 min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500" />
+              <button onclick="runSearchFromUI()" class="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Build URL</button>
+            </div>
+
+            ${appState.searchHistoryBlocks.length === 0 ? `
+              <div class="p-6 rounded-xl bg-slate-800/40 border border-dashed border-slate-700 text-center text-xs text-slate-400">No search URLs generated yet.</div>
+            ` : `
+              <div class="space-y-2 max-h-80 overflow-y-auto">
+                ${appState.searchHistoryBlocks.map(s => `
+                  <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${s.engine}</span>
+                      <div class="font-bold text-white truncate mt-1">${s.query}</div>
+                      <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-400 hover:underline truncate block mt-0.5">${s.url}</a>
+                    </div>
+                    <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-semibold shrink-0 flex items-center gap-1">
+                      Open <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function addNoteFromUI() {
+      const el = document.getElementById('note-ui-input');
+      const val = el ? el.value.trim() : '';
+      if (!val) return showToast('Enter a note first.');
+      processDynamicVoiceCommand(`note that ${val}`, 'form');
+    }
+
+    function runSearchFromUI() {
+      const eng = document.getElementById('search-engine-select').value;
+      const q = document.getElementById('search-query-input').value.trim();
+      if (!q) return showToast('Enter a search query first.');
+      processDynamicVoiceCommand(`${eng} ${q}`, 'form');
+    }
+
+    // =========================================================================
+    // VIEW 4: CLOCK, TIMERS & MATH (ClockTimerModule + MathUtilsModule)
+    // =========================================================================
+    function renderClockMathView() {
+      return `
+        <div class="fade-in grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- ClockTimerModule -->
+          <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h1 class="text-lg font-bold text-white">ClockTimerModule (${appState.clockTimers.length})</h1>
+                <p class="text-xs text-slate-400">Matches: <code>time</code>, <code>set timer for 15 seconds</code>, <code>set timer for 2 minutes</code></p>
+              </div>
+              <button onclick="processDynamicVoiceCommand('current time', 'trigger')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold">Check Time</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <input id="tmr-val-input" type="number" min="1" value="15" class="min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white" />
+              <select id="tmr-unit-input" class="min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs font-semibold text-white">
+                <option value="seconds">seconds</option>
+                <option value="minutes">minutes</option>
+              </select>
+              <button onclick="startTimerFromUI()" class="min-h-[40px] px-4 py-2 rounded-xl bg-lime-600 hover:bg-lime-500 text-slate-950 text-xs font-bold">Start Timer</button>
+            </div>
+
+            ${appState.clockTimers.length === 0 ? `
+              <div class="p-6 rounded-xl bg-slate-800/40 border border-dashed border-slate-700 text-center text-xs text-slate-400">No active or past timers.</div>
+            ` : `
+              <div class="space-y-2">
+                ${appState.clockTimers.map(t => `
+                  <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700 flex items-center justify-between text-xs">
+                    <div>
+                      <div class="font-bold text-white">Timer: ${t.label}</div>
+                      <div class="text-[11px] ${t.completed ? 'text-emerald-400 font-bold' : 'text-amber-300 font-mono'}">
+                        ${t.completed ? 'Completed!' : formatCountdown(t.remainingSec) + ' remaining'}
+                      </div>
+                    </div>
+                    <button onclick="clearInterval(${t.intervalId}); appState.clockTimers=appState.clockTimers.filter(x=>x.id!=='${t.id}'); updateTopTimerPill(); renderCurrentTab()" class="min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- MathUtilsModule -->
+          <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-800 space-y-4">
+            <div>
+              <h2 class="text-lg font-bold text-white">MathUtilsModule (${appState.mathHistoryBlocks.length})</h2>
+              <p class="text-xs text-slate-400">Prime check, prime factorization, divisibility, square root, coin flip, dice & RNG</p>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              {[
+                'flip a coin',
+                'roll the dice',
+                'pick a random number',
+                'pick a number between 10 and 500',
+                'is 881 prime',
+                'is 513 divisible by 9',
+                'prime factorization of 360',
+                'square root of 144'
+              ].map(cmd => `
+                <button onclick="processDynamicVoiceCommand('${cmd}', 'trigger')" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px]">${cmd}</button>
+              `).join('')}
+            </div>
+
+            <div class="flex gap-2">
+              <input id="math-cmd-input" type="text" onkeydown="if(event.key==='Enter') executeCommandFromInput('math-cmd-input')" placeholder="e.g., prime factorization of 1024" class="flex-1 min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500" />
+              <button onclick="executeCommandFromInput('math-cmd-input')" class="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Compute</button>
+            </div>
+
+            <div class="space-y-2 max-h-64 overflow-y-auto">
+              ${appState.mathHistoryBlocks.map(m => `
+                <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700 text-xs">
+                  <div class="text-[10px] text-slate-400">${m.query} • ${m.timestamp}</div>
+                  <div class="font-bold text-lime-300 mt-0.5">${m.answer}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startTimerFromUI() {
+      const val = document.getElementById('tmr-val-input').value;
+      const unit = document.getElementById('tmr-unit-input').value;
+      processDynamicVoiceCommand(`set timer for ${val} ${unit}`, 'form');
+    }
+
+    // =========================================================================
+    // VIEW 5: SMART TRAVEL & MAPS
+    // =========================================================================
+    function renderTravelView() {
+      const items = appState.travelModeFilter === 'all'
+        ? appState.travelBlocks
+        : appState.travelBlocks.filter(b => b.mode.toLowerCase().includes(appState.travelModeFilter));
+
+      return `
+        <div class="fade-in space-y-6">
+          <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-bold text-white">Smart Travel & NavigationModule (${appState.travelBlocks.length})</h1>
+                <p class="text-xs text-slate-400">Supports <code>directions to &lt;place&gt;</code>, <code>show &lt;place&gt; in maps</code>, and trip blocks</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${['all', 'flight', 'train', 'bus', 'cab', 'maps'].map(m => `
+                  <button onclick="appState.travelModeFilter='${m}'; renderCurrentTab()" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border capitalize ${appState.travelModeFilter===m ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">${m}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input id="trv-origin" type="text" placeholder="Origin..." class="min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500" />
+              <input id="trv-dest" type="text" placeholder="Destination..." class="min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500" />
+              <select id="trv-mode" class="min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs font-semibold text-white">
+                <option value="Flight">Flight</option>
+                <option value="Train">Train</option>
+                <option value="Bus">Bus</option>
+                <option value="Cab">Cab</option>
+              </select>
+              <button onclick="addTravelBlockFromUI()" class="min-h-[40px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Add Trip Block</button>
+            </div>
+
+            ${items.length === 0 ? `
+              <div class="p-6 rounded-xl bg-slate-800/40 border border-dashed border-slate-700 text-center text-xs text-slate-400">No travel or map blocks yet.</div>
+            ` : `
+              <div class="space-y-2.5">
+                ${items.map(b => `
+                  <div class="p-4 rounded-xl bg-slate-800/70 border border-slate-700 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300">${b.mode}</span>
+                      <div class="font-bold text-sm text-white mt-1">${b.origin} → ${b.destination}</div>
+                      ${b.url ? `<a href="${b.url}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-400 hover:underline truncate block mt-0.5">${b.url}</a>` : `<div class="text-[11px] text-slate-400 mt-0.5">${b.notes}</div>`}
+                    </div>
+                    <button onclick="appState.travelBlocks=appState.travelBlocks.filter(x=>x.id!=='${b.id}'); renderCurrentTab()" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-400">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function addTravelBlockFromUI() {
+      const origin = document.getElementById('trv-origin').value.trim();
+      const dest = document.getElementById('trv-dest').value.trim();
+      const mode = document.getElementById('trv-mode').value;
+      if (!origin || !dest) return showToast('Enter both origin and destination.');
+      processDynamicVoiceCommand(`Add trip block from ${origin} to ${dest} by ${mode}`, 'form');
+    }
+
+    // =========================================================================
+    // VIEW 6: MEDICAL & HEALTHCARE
+    // =========================================================================
+    function renderHealthcareView() {
+      return `
+        <div class="fade-in space-y-6">
+          <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-800 space-y-4">
+            <div>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">General Information Only • Emergencies: 108 / 112</span>
+              <h1 class="text-xl font-bold text-white mt-1.5">Medical & Healthcare Blocks (${appState.healthBlocks.length})</h1>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="hlt-title" type="text" placeholder="Appointment or medicine reminder..." class="sm:col-span-2 min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500" />
+              <button onclick="addHealthBlockFromUI()" class="min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Add Health Block</button>
+            </div>
+            ${appState.healthBlocks.map(b => `
+              <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">${b.kind} • ${b.slot}</span>
+                  <div class="font-bold text-sm text-white mt-1">${b.title}</div>
+                </div>
+                <button onclick="appState.healthBlocks=appState.healthBlocks.filter(x=>x.id!=='${b.id}'); renderCurrentTab()" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function addHealthBlockFromUI() {
+      const val = document.getElementById('hlt-title').value.trim();
+      if (!val) return showToast('Enter a healthcare description.');
+      processDynamicVoiceCommand(`Add health block ${val}`, 'form');
+    }
+
+    // =========================================================================
+    // VIEW 7: COMMS, DEVICE & LIVE GPS
+    // =========================================================================
+    function renderCommsView() {
+      const c = cityData[appState.city];
+      return `
+        <div class="fade-in grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h1 class="text-xl font-bold text-white">Comms, DeviceAssistant & GPS (${appState.commsBlocks.length})</h1>
+                <p class="text-xs text-slate-400">Captures WhatsApp/Email blocks and DeviceAssistantModule hooks</p>
+              </div>
+              <button onclick="toggleLiveLocationSharing()" class="min-h-[40px] px-3.5 py-2 rounded-xl font-bold text-xs transition ${appState.locationSharingActive ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}">
+                ${appState.locationSharingActive ? 'Stop Sharing' : 'Start Live Location'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <input type="text" value="${appState.commsRecipient}" oninput="appState.commsRecipient=this.value" placeholder="Recipient..." class="min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500" />
+              <select onchange="appState.locationExpiry=this.value; renderCurrentTab()" class="min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs font-semibold text-white">
+                <option value="15 minutes" ${appState.locationExpiry==='15 minutes'?'selected':''}>15 minutes</option>
+                <option value="1 hour" ${appState.locationExpiry==='1 hour'?'selected':''}>1 hour</option>
+                <option value="8 hours" ${appState.locationExpiry==='8 hours'?'selected':''}>8 hours</option>
+              </select>
+            </div>
+
+            <textarea rows="2" oninput="appState.commsMessage=this.value" placeholder="Message or device request..." class="w-full p-3 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500">${appState.commsMessage}</textarea>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="addCommsBlockFromUI('WhatsApp')" class="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Save WhatsApp</button>
+              <button onclick="addCommsBlockFromUI('Email')" class="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Save Email</button>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-800">
+              ${appState.commsBlocks.map(b => `
+                <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <span class="font-bold text-emerald-300">${b.channel}</span>
+                    <div class="text-white mt-0.5">${b.content}</div>
+                  </div>
+                  <button onclick="appState.commsBlocks=appState.commsBlocks.filter(x=>x.id!=='${b.id}'); renderCurrentTab()" class="min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-slate-900 rounded-2xl p-5 border border-slate-800 space-y-3 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-white">Live GPS Status</span>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${appState.locationSharingActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
+                ${appState.locationSharingActive ? 'SHARING (' + appState.locationExpiry + ')' : 'INACTIVE'}
+              </span>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+              <div class="text-[11px] text-slate-400">Context: <strong class="text-white">${c.address}</strong></div>
+              <div class="text-[11px] font-mono text-emerald-400">${c.coords}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addCommsBlockFromUI(channel) {
+      const msg = (appState.commsMessage || '').trim();
+      if (!msg) return showToast('Enter a message first.');
+      processDynamicVoiceCommand(`${channel} message: ${msg}`, 'form');
+    }
+
+    function toggleLiveLocationSharing() {
+      appState.locationSharingActive = !appState.locationSharingActive;
+      const dot = document.getElementById('sidebar-live-dot');
+      if (dot) dot.classList.toggle('hidden', !appState.locationSharingActive);
+      const msg = appState.locationSharingActive ? `Live location sharing active (${appState.locationExpiry}).` : 'Live location sharing stopped.';
+      showToast(msg);
+      speakFeedback(msg);
+      renderCurrentTab();
+    }
+
+    // =========================================================================
+    // VIEW 8: DAILY PANCHANGAM
+    // =========================================================================
+    function renderPanchangamView() {
+      const c = cityData[appState.city];
+      const loc = localeRegistry[appState.voiceLocale] || localeRegistry['en-IN'];
+      const masam = appState.tradition === 'Amanta' ? loc.masamAmanta : loc.masamPurnimanta;
+
+      const rows = [
+        [loc.tithiLabel, loc.tithiVal],
+        [loc.nakshatraLabel, loc.nakshatraVal],
+        [loc.yogaLabel, loc.yogaVal],
+        [loc.karanaLabel, loc.karanaVal],
+        ['Sunrise / Sunset', `${c.sunrise} • ${c.sunset}`],
+        [loc.abhijitLabel, c.abhijit],
+        [loc.rahuLabel, c.rahu],
+        [loc.yamaLabel, c.yamagandam],
+        [loc.gulikaLabel, c.gulika]
+      ];
+
+      return `
+        <div class="fade-in space-y-6">
+          <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-bold text-white">Daily Panchangam (${loc.label})</h1>
+                <p class="text-xs text-slate-400">${c.name} • ${masam} • ${loc.samvatsara}</p>
+              </div>
+              <button onclick="speakFeedback('${c.name}. ${loc.abhijitLabel}: ${c.abhijit}. ${loc.rahuLabel}: ${c.rahu}.')" class="min-h-[40px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5">
+                <i data-lucide="volume-2" class="w-4 h-4"></i> Speak Timings
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              ${rows.map(([k, v]) => `
+                <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/80">
+                  <div class="text-[10px] font-bold uppercase text-amber-400">${k}</div>
+                  <div class="font-bold text-white mt-1">${v}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-200">${loc.guidance}</div>
+
+            <div class="pt-3 border-t border-slate-800 space-y-3 text-xs">
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="pan-note-input" type="text" placeholder="Save a muhurtham note block..." class="flex-1 min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500" />
+                <button onclick="addPanchangBlockFromUI()" class="min-h-[40px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">Add Block</button>
+              </div>
+              ${appState.panchangBlocks.map(b => `
+                <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-white">${b.note}</div>
+                    <div class="text-[10px] text-slate-400">${b.city} • ${b.locale}</div>
+                  </div>
+                  <button onclick="appState.panchangBlocks=appState.panchangBlocks.filter(x=>x.id!=='${b.id}'); renderCurrentTab()" class="min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addPanchangBlockFromUI() {
+      const val = document.getElementById('pan-note-input').value.trim();
+      if (!val) return showToast('Enter a Panchangam note first.');
+      processDynamicVoiceCommand(`Panchangam note: ${val}`, 'form');
+    }
+
+    // =========================================================================
+    // VIEW 9: EXPENSES & VAULT
+    // =========================================================================
+    function renderExpensesView() {
+      const items = appState.expenseFilter === 'All'
+        ? appState.expenseBlocks
+        : appState.expenseBlocks.filter(e => e.category === appState.expenseFilter);
+      const total = items.reduce((sum, item) => sum + item.amount, 0);
+
+      return `
+        <div class="fade-in space-y-6">
+          <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-bold text-white">Expenses & Vault (${items.length})</h1>
+                <p class="text-xs text-slate-400">Total: <strong class="text-emerald-400">₹${total.toLocaleString()}</strong></p>
+              </div>
+              <div class="flex gap-1.5">
+                ${['All', 'Travel', 'Medical', 'General'].map(f => `
+                  <button onclick="appState.expenseFilter='${f}'; renderCurrentTab()" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border ${appState.expenseFilter===f ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">${f}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <input id="exp-title-input" type="text" placeholder="Expense description..." class="sm:col-span-2 min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500" />
+              <input id="exp-amt-input" type="number" placeholder="Amount" class="min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500" />
+              <button onclick="addExpenseFromForm()" class="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Add Expense</button>
+            </div>
+
+            <div class="divide-y divide-slate-800 text-xs">
+              ${items.map(ex => `
+                <div class="py-3 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-white">${ex.title}</div>
+                    <div class="text-[11px] text-slate-400">${ex.category} • ${ex.timestamp}</div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="font-extrabold text-sm text-emerald-400">₹${ex.amount.toLocaleString()}</span>
+                    <button onclick="appState.expenseBlocks=appState.expenseBlocks.filter(x=>x.id!=='${ex.id}'); renderCurrentTab()" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addExpenseFromForm() {
+      const title = document.getElementById('exp-title-input').value.trim();
+      const amt = parseFloat(document.getElementById('exp-amt-input').value);
+      if (!title || !amt || amt <= 0) return showToast('Enter a valid expense title and amount.');
+      processDynamicVoiceCommand(`Log expense ${title} ${amt}`, 'form');
+    }
+
+    // =========================================================================
+    // VIEW 10: SAFETY & SOS HUB
+    // =========================================================================
+    function renderSafetyView() {
+      return `
+        <div class="fade-in space-y-6">
+          <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 border border-rose-500/40 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-bold text-white flex items-center gap-2"><i data-lucide="shield-alert" class="w-5 h-5 text-rose-400"></i> Safety & SOS Hub (${appState.safetyBlocks.length})</h1>
+                <p class="text-xs text-slate-400">Emergency triggers, countdown check-in timer, and safety contacts</p>
+              </div>
+              <button onclick="openSOSModal()" class="min-h-[42px] px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="siren" class="w-4 h-4"></i> Open SOS Dispatch
+              </button>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-800/70 border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div>
+                <div class="font-bold text-white">Check-In Timer</div>
+                <div class="text-slate-400 mt-0.5">
+                  ${appState.safetyCheckInRemainingSec > 0
+                    ? `Remaining: <strong class="text-amber-300 font-mono">${formatCountdown(appState.safetyCheckInRemainingSec)}</strong>`
+                    : 'No active check-in timer running.'}
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="startSafetyCheckInTimer(30)" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">Start 30m Timer</button>
+                ${appState.safetyCheckInRemainingSec > 0 ? `<button onclick="stopSafetyCheckInTimer()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold">Stop Timer</button>` : ''}
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2 text-xs">
+              <input id="saf-block-input" type="text" placeholder="Add a safety contact or check-in note..." class="flex-1 min-h-[40px] px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500" />
+              <button onclick="addSafetyBlockFromUI()" class="min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">Add Safety Block</button>
+            </div>
+
+            ${appState.safetyBlocks.map(b => `
+              <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700 flex items-center justify-between gap-2 text-xs">
+                <div class="font-bold text-white">${b.detail}</div>
+                <button onclick="appState.safetyBlocks=appState.safetyBlocks.filter(x=>x.id!=='${b.id}'); renderCurrentTab()" class="min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function addSafetyBlockFromUI() {
+      const val = document.getElementById('saf-block-input').value.trim();
+      if (!val) return showToast('Enter a safety contact or note first.');
+      processDynamicVoiceCommand(`Safety contact: ${val}`, 'form');
+    }
+
+    function startSafetyCheckInTimer(minutes) {
+      if (appState.safetyTimerInterval) clearInterval(appState.safetyTimerInterval);
+      appState.safetyCheckInRemainingSec = minutes * 60;
+      const msg = `${minutes}-minute check-in timer started.`;
+      showToast(msg);
+      speakFeedback(msg);
+
+      appState.safetyTimerInterval = setInterval(() => {
+        if (appState.safetyCheckInRemainingSec > 0) {
+          appState.safetyCheckInRemainingSec -= 1;
+          if (appState.activeTab === 'safety') renderCurrentTab();
+        } else {
+          clearInterval(appState.safetyTimerInterval);
+          showToast('Check-in timer elapsed.');
+        }
+      }, 1000);
+      if (appState.activeTab === 'safety') renderCurrentTab();
+    }
+
+    function stopSafetyCheckInTimer() {
+      if (appState.safetyTimerInterval) clearInterval(appState.safetyTimerInterval);
+      appState.safetyCheckInRemainingSec = 0;
+      showToast('Check-in timer stopped.');
+      renderCurrentTab();
+    }
+
+    function formatCountdown(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // VIEW 11: JAVA MODULE BRIDGE & SPRING BOOT CONNECTOR
+    // =========================================================================
+    function renderJavaBridgeView() {
+      const modules = [
+        { cls: 'NavigationModule.java', cat: 'NAVIGATION', cmds: 'about, modules, go to <module>, directions to <place>, show <place> in maps, current location' },
+        { cls: 'AffectiveFunModule.java', cat: 'AFFECTIVE', cmds: 'hi, hello, good morning, tell me a joke, rock, paper, scissors, i am tired' },
+        { cls: 'SearchWebModule.java', cat: 'SEARCH', cmds: 'web search <q>, youtube search <q>, bing search <q>, ask wikipedia about <topic>' },
+        { cls: 'NotesManagerModule.java', cat: 'NOTES', cmds: 'note that <text>, make a note that <text>, show notes, read my notes' },
+        { cls: 'ClockTimerModule.java', cat: 'CLOCK', cmds: 'time, current time, set timer for <N> seconds/minutes, alarm, stopwatch' },
+        { cls: 'MathUtilsModule.java', cat: 'MATH', cmds: 'flip a coin, roll the dice, is <N> prime, is <A> divisible by <B>, prime factorization of <N>, square root of <N>' },
+        { cls: 'DeviceAssistantModule.java', cat: 'DEVICE', cmds: 'weather, bluetooth, flashlight, volume, brightness, calendar, reminder, wallet, stock' }
+      ];
+
+      return `
+        <div class="fade-in space-y-6">
+          <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-bold text-white">Java 21 Module Parity & Spring Boot Bridge</h1>
+                <p class="text-xs text-slate-400">Package: <code>com.executiveone.ai.module</code> • All 7 Java CommandModules active in browser + optional REST backend sync</p>
+              </div>
+              <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">7 / 7 Modules Matched</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              ${modules.map(m => `
+                <div class="p-4 rounded-xl bg-slate-800/70 border border-slate-700 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono font-bold text-indigo-300">${m.cls}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 text-amber-300 border border-slate-700">${m.cat}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-300">${m.cmds}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
+              <div class="font-bold text-white">Optional Spring Boot Backend Endpoint</div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="spring-api-url" type="text" value="${appState.apiEndpoint}" onchange="appState.apiEndpoint=this.value" class="flex-1 min-h-[40px] px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl font-mono text-xs text-emerald-300" />
+                <button onclick="testSpringBackend()" class="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Send Last Command to Java API</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function testSpringBackend() {
+      const cmd = appState.lastCommandInput || 'about';
+      try {
+        const res = await fetch(appState.apiEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command: cmd })
+        });
+        const text = await res.text();
+        showToast(`Java API Response: ${text}`);
+      } catch (err) {
+        showToast('Spring Boot server not running on localhost:8080 (browser engine active).');
+      }
+    }
+
+    // =========================================================================
+    // SOS MODAL & TOAST HELPERS
+    // =========================================================================
+    function openSOSModal() {
+      const hdr = document.getElementById('sos-contacts-header');
+      if (hdr) hdr.textContent = `Dynamic Safety Contacts (${appState.safetyBlocks.length})`;
+      const listEl = document.getElementById('sos-modal-contacts');
+      if (listEl) {
+        listEl.innerHTML = appState.safetyBlocks.length === 0
+          ? `<div class="p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400">No custom safety contacts added yet.</div>`
+          : appState.safetyBlocks.map(b => `<div class="p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-semibold">${b.detail}</div>`).join('');
+      }
+      const m = document.getElementById('sos-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeSOSModal() {
+      const m = document.getElementById('sos-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function triggerSOSCall(label) {
+      showToast(`Dialing ${label}...`);
+      speakFeedback(`Dialing ${label}`);
+    }
+
+    function broadcastSOSAlert() {
+      closeSOSModal();
+      showToast('SOS alert dispatched.');
+      speakFeedback('SOS alert dispatched.');
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs font-semibold flex items-center gap-2 fade-in';
+      el.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initSpeechRecognition();
+      renderCurrentTab();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+target/
+.classpath
+.project
+.settings/
+.metadata/
+*.class
+*.log
+.env
+.env.*
+!.env.example
+application-local.properties
+application-secret.properties
