@@ -4,22 +4,24 @@ import java.util.Optional;
 import java.util.Scanner;
 import com.executiveone.ai.module.AffectiveFunModule;
 import com.executiveone.ai.module.AssistantConfig;
+import com.executiveone.ai.module.AssistantContext;
 import com.executiveone.ai.module.ClockTimerModule;
 import com.executiveone.ai.module.CommandModule;
 import com.executiveone.ai.module.DeviceAssistantModule;
+import com.executiveone.ai.module.DeviceServiceModule;
 import com.executiveone.ai.module.GreetingModule;
 import com.executiveone.ai.module.MathUtilsModule;
 import com.executiveone.ai.module.NavigationModule;
 import com.executiveone.ai.module.NotesManagerModule;
 import com.executiveone.ai.module.SearchWebModule;
-
 public class ExecutiveOneMain {
-
-    // Register all application modules
+    private static final AssistantContext CONTEXT = new AssistantContext();
+    // Register all application modules (order matters for overlapping keywords)
     private static final List<CommandModule> MODULES = List.of(
-        new GreetingModule(),
         new AffectiveFunModule(),
+        new GreetingModule(),
         new ClockTimerModule(),
+        new DeviceServiceModule(),
         new DeviceAssistantModule(),
         new MathUtilsModule(),
         new NavigationModule(),
@@ -38,7 +40,16 @@ public class ExecutiveOneMain {
         if (command.equalsIgnoreCase("about")) {
             return AssistantConfig.ASSISTANT_NAME
                     + " | Version: " + AssistantConfig.VERSION
-                    + " | " + AssistantConfig.ASSISTANT_TYPE;
+                    + " | " + AssistantConfig.ASSISTANT_TYPE
+                    + " | Mode: " + CONTEXT.getMode();
+        }
+
+        if (command.equalsIgnoreCase("context") || command.equalsIgnoreCase("status")) {
+            return "ExecutiveOne AI Context -> Mode: " + CONTEXT.getMode()
+                    + ", InMeeting: " + CONTEXT.isInMeeting()
+                    + ", FocusMode: " + CONTEXT.isFocusMode()
+                    + ", LastIntent: " + CONTEXT.getLastIntent()
+                    + ", NextAgenda: " + (CONTEXT.getNextAgendaItem() != null ? CONTEXT.getNextAgendaItem() : "None");
         }
 
         if (command.equalsIgnoreCase("modules")) {
@@ -56,10 +67,7 @@ public class ExecutiveOneMain {
         }
 
         for (CommandModule module : MODULES) {
-
-            Optional<String> response =
-                module.handleCommand(command);
-
+            Optional<String> response = module.handleCommand(command, CONTEXT);
             if (response.isPresent()) {
                 return response.get();
             }
