@@ -26,6 +26,7 @@ public class ExecutiveOneMain {
         new MathUtilsModule(),
         new NavigationModule(),
         new NotesManagerModule(),
+        
         new SearchWebModule()
     );
 
