@@ -51,7 +51,7 @@ jobs:
 
       - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: executiveone-test-reports
           path: |
@@ -62,7 +62,7 @@ jobs:
 
       - name: Upload Spring Boot JAR
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: executiveone-ai-application
           path: target/*.jar
