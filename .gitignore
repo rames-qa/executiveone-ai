@@ -8,3 +8,4 @@ target/
 .DS_Store
 .env
 application-local.properties
+target//n.env/n.classpath/n.project/n.settings//n*.log/n
