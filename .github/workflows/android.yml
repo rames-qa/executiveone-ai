@@ -4,11 +4,9 @@ on:
     branches:
       - main
       - feat/backend-starter
-
   pull_request:
     branches:
       - main
-
   workflow_dispatch:
 
 # Minimum GitHub token permissions
@@ -75,12 +73,18 @@ jobs:
           retention-days: 30
 
   # ==========================================
-  # JOB 2: OWASP SECURITY SCAN
+  # JOB 2: OWASP DEPENDENCY SECURITY SCAN
   # ==========================================
   security:
     name: Dependency Security Check
     runs-on: ubuntu-latest
     timeout-minutes: 60
+
+    # GitHub does not provide secrets to forked PR workflows.
+    # Skip this job for forked pull requests.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
 
     steps:
 
@@ -97,16 +101,24 @@ jobs:
       - name: Verify Maven
         run: mvn -version
 
+      # ------------------------------------------
+      # Validate NVD API key
+      # ------------------------------------------
       - name: Validate NVD API key
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
           if [ -z "$NVD_API_KEY" ]; then
-            echo "::error::NVD_API_KEY GitHub repository secret is missing."
+            echo "::error::NVD_API_KEY repository secret is missing."
+            echo "Configure NVD_API_KEY in GitHub Actions secrets."
             exit 1
           fi
+
           echo "NVD API key is configured."
 
+      # ------------------------------------------
+      # OWASP Dependency Check
+      # ------------------------------------------
       - name: OWASP Dependency Vulnerability Scan
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
@@ -117,14 +129,28 @@ jobs:
             -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
             -DnvdMaxRetryCount=10
 
-      - name: Upload OWASP security report
+      # ------------------------------------------
+      # Check whether security reports exist
+      # ------------------------------------------
+      - name: Check security report files
+        id: report_check
         if: always()
+        run: |
+          if compgen -G "target/dependency-check-report.*" > /dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Security reports found."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No OWASP security reports were generated."
+          fi
+      # ------------------------------------------
+      # Upload security reports
+      # ------------------------------------------
+      - name: Upload OWASP security reports
+        if: always() && steps.report_check.outputs.exists == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: executiveone-owasp-security-report
-          path: |
-            target/dependency-check-report.html
-            target/dependency-check-report.json
-            target/dependency-check-report.xml
-          if-no-files-found: warn
+          path: target/dependency-check-report.*
+          if-no-files-found: error
           retention-days: 30
