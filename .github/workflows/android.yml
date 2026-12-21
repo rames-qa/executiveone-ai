@@ -1,3 +1,4 @@
+
 name: ExecutiveOne AI - Advanced CI
 
 on:
@@ -5,9 +6,11 @@ on:
     branches:
       - main
       - feat/backend-starter
+
   pull_request:
     branches:
       - main
+
   workflow_dispatch:
 
 # Minimum GitHub token permissions
@@ -34,9 +37,11 @@ jobs:
     timeout-minutes: 30
 
     steps:
+      # Step 1: Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v7
 
+      # Step 2: Configure Java 21 and Maven cache
       - name: Set up Java 21
         uses: actions/setup-java@v6
         with:
@@ -44,14 +49,17 @@ jobs:
           java-version: '21'
           cache: maven
 
+      # Step 3: Verify environment
       - name: Verify Java and Maven
         run: |
           java -version
           mvn -version
 
+      # Step 4: Build, compile, test and package
       - name: Build and verify application
         run: mvn -B -ntp clean verify
 
+      # Step 5: Upload test reports
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -63,33 +71,37 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # Step 6: Upload executable Spring Boot JAR
       - name: Upload Spring Boot JAR
         if: success()
         uses: actions/upload-artifact@v7
         with:
           name: executiveone-ai-application
           path: target/*.jar
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
+
 
   # ==========================================
   # JOB 2: OWASP DEPENDENCY SECURITY SCAN
   # ==========================================
   security:
-    name: Dependency Security Check
+    name: OWASP Dependency Security Check
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
-    # GitHub does not provide secrets to forked PR workflows.
-    # Skip this job for forked pull requests.
+    # Skip security scan for forked pull requests
+    # because repository secrets are unavailable.
     if: >-
       github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository
 
     steps:
+      # Step 1: Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v7
 
+      # Step 2: Configure Java 21
       - name: Set up Java 21
         uses: actions/setup-java@v6
         with:
@@ -97,70 +109,60 @@ jobs:
           java-version: '21'
           cache: maven
 
+      # Step 3: Verify Maven
       - name: Verify Maven
         run: mvn -version
 
-      # ------------------------------------------
-      # Validate NVD API key
-      # ------------------------------------------
+      # Step 4: Validate NVD API key
       - name: Validate NVD API key
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
           if [ -z "$NVD_API_KEY" ]; then
             echo "::error::NVD_API_KEY repository secret is missing."
-            echo "Configure NVD_API_KEY in GitHub Actions secrets."
+            echo "Add NVD_API_KEY under GitHub repository Actions secrets."
             exit 1
           fi
 
           echo "NVD API key is configured."
 
-      # ------------------------------------------
-      # Cache Maven & OWASP NVD database
-      # ------------------------------------------
-      - name: Cache Maven & OWASP data
-        uses: actions/cache@v4
+      # Step 5: Cache OWASP Dependency-Check database
+      - name: Cache OWASP database
+        uses: actions/cache@v6
         with:
-          path: |
-            ~/.m2/repository
-            ~/.m2/dependency-check-data
-          key: ${{ runner.os }}-owasp-${{ hashFiles('**/pom.xml') }}
+          path: ~/.m2/dependency-check-data
+          key: ${{ runner.os }}-owasp-13.1.0-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
-            ${{ runner.os }}-owasp-${{ hashFiles('**/pom.xml') }}
-            ${{ runner.os }}-owasp-
+            ${{ runner.os }}-owasp-13.1.0-
 
-      # ------------------------------------------
-      # OWASP Dependency Check
-      # ------------------------------------------
+      # Step 6: Run OWASP Dependency-Check
       - name: OWASP Dependency Vulnerability Scan
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
           mvn -B -ntp \
             org.owasp:dependency-check-maven:13.1.0:check \
-            -DfailBuildOnCVSS=7 \
-            -DdataDirectory=/home/runner/.m2/dependency-check-data \
+            -DfailBuildOnCVSS=7.0 \
+            -DdataDirectory="$HOME/.m2/dependency-check-data" \
             -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
-            -DnvdMaxRetryCount=10
+            -DnvdMaxRetryCount=10 \
+            -Dformats=HTML,JSON,SARIF
 
-      # ------------------------------------------
-      # Check whether security reports exist
-      # ------------------------------------------
+      # Step 7: Check generated security reports
       - name: Check security report files
         id: report_check
         if: always()
+        shell: bash
         run: |
           if compgen -G "target/dependency-check-report.*" > /dev/null; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Security reports found."
+            echo "OWASP security reports found."
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
             echo "::warning::No OWASP security reports were generated."
           fi
 
-      # ------------------------------------------
-      # Upload security reports
-      # ------------------------------------------
+      # Step 8: Upload OWASP security reports
       - name: Upload OWASP security reports
         if: always() && steps.report_check.outputs.exists == 'true'
         uses: actions/upload-artifact@v7
