@@ -1,4 +1,5 @@
 name: ExecutiveOne AI - Advanced CI
+
 on:
   push:
     branches:
@@ -33,7 +34,6 @@ jobs:
     timeout-minutes: 30
 
     steps:
-
       - name: Checkout source code
         uses: actions/checkout@v7
 
@@ -87,7 +87,6 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
 
     steps:
-
       - name: Checkout source code
         uses: actions/checkout@v7
 
@@ -117,6 +116,20 @@ jobs:
           echo "NVD API key is configured."
 
       # ------------------------------------------
+      # Cache Maven & OWASP NVD database
+      # ------------------------------------------
+      - name: Cache Maven & OWASP data
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/dependency-check-data
+          key: ${{ runner.os }}-owasp-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-owasp-${{ hashFiles('**/pom.xml') }}
+            ${{ runner.os }}-owasp-
+
+      # ------------------------------------------
       # OWASP Dependency Check
       # ------------------------------------------
       - name: OWASP Dependency Vulnerability Scan
@@ -126,6 +139,7 @@ jobs:
           mvn -B -ntp \
             org.owasp:dependency-check-maven:13.1.0:check \
             -DfailBuildOnCVSS=7 \
+            -DdataDirectory=/home/runner/.m2/dependency-check-data \
             -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
             -DnvdMaxRetryCount=10
 
@@ -143,6 +157,7 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
             echo "::warning::No OWASP security reports were generated."
           fi
+
       # ------------------------------------------
       # Upload security reports
       # ------------------------------------------
