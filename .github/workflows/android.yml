@@ -1,6 +1,4 @@
-
 name: ExecutiveOne AI - Advanced CI
-
 on:
   push:
     branches:
